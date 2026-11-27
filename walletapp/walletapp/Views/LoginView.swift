@@ -104,7 +104,14 @@ struct LoginView: View {
             }
         } label: {
             HStack(spacing: 10) {
-                if provider == "Google" {
+                if provider == "Google" && viewModel.isSigningInWithGoogle {
+                    ProgressView()
+                        .tint(.gray)
+                    Text(viewModel.googleSignInStatus)
+                        .font(.system(size: 12, weight: .medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                } else if provider == "Google" {
                     Text("G")
                         .font(.system(size: 23, weight: .bold))
                         .foregroundStyle(
@@ -131,6 +138,7 @@ struct LoginView: View {
             )
             .shadow(color: .black.opacity(0.10), radius: 10, x: 0, y: 4)
         }
+        .disabled(viewModel.isSigningInWithGoogle)
         .buttonStyle(.plain)
     }
 }

@@ -12,6 +12,8 @@ final class LoginViewModel {
     var isPasswordVisible = false
     var isAlertPresented = false
     var alertMessage = ""
+    private(set) var isSigningInWithGoogle = false
+    private(set) var googleSignInStatus = ""
 
     func login() {
         guard !credentials.username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
@@ -28,6 +30,8 @@ final class LoginViewModel {
             presentAlert("\(provider) sign-in is not configured yet.")
             return false
         }
+
+        guard !isSigningInWithGoogle else { return false }
 
         guard let firebaseApp = FirebaseApp.app(),
               let clientID = firebaseApp.options.clientID,
@@ -51,7 +55,7 @@ final class LoginViewModel {
             return false
         }
 
-        guard let presenter = UIApplication.shared.connectedScenes
+        guard let rootPresenter = UIApplication.shared.connectedScenes
             .compactMap({ $0 as? UIWindowScene })
             .first(where: { $0.activationState == .foregroundActive })?
             .windows.first(where: \.isKeyWindow)?
@@ -59,8 +63,20 @@ final class LoginViewModel {
             presentAlert("Unable to start Google sign-in right now.")
             return false
         }
+        let presenter = topmostViewController(from: rootPresenter)
+        guard presenter.viewIfLoaded?.window != nil else {
+            presentAlert("Unable to open Google sign-in from the current screen.")
+            return false
+        }
 
         GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
+
+        isSigningInWithGoogle = true
+        googleSignInStatus = "Connecting to Google..."
+        defer {
+            isSigningInWithGoogle = false
+            googleSignInStatus = ""
+        }
 
         do {
             let googleResult = try await GIDSignIn.sharedInstance.signIn(withPresenting: presenter)
@@ -69,6 +85,7 @@ final class LoginViewModel {
                 return false
             }
 
+            googleSignInStatus = "Authenticating with Firebase..."
             let credential = GoogleAuthProvider.credential(
                 withIDToken: idToken,
                 accessToken: googleResult.user.accessToken.tokenString
@@ -76,7 +93,8 @@ final class LoginViewModel {
             try await Auth.auth().signIn(with: credential)
             return true
         } catch {
-            presentAlert("Google sign-in failed: \(error.localizedDescription)")
+            let stage = googleSignInStatus.lowercased()
+            presentAlert("Google sign-in failed (\(stage)): \(error.localizedDescription)")
             return false
         }
     }
@@ -88,5 +106,20 @@ final class LoginViewModel {
     private func presentAlert(_ message: String) {
         alertMessage = message
         isAlertPresented = true
+    }
+
+    private func topmostViewController(from viewController: UIViewController) -> UIViewController {
+        if let presentedViewController = viewController.presentedViewController {
+            return topmostViewController(from: presentedViewController)
+        }
+        if let navigationController = viewController as? UINavigationController,
+           let visibleViewController = navigationController.visibleViewController {
+            return topmostViewController(from: visibleViewController)
+        }
+        if let tabBarController = viewController as? UITabBarController,
+           let selectedViewController = tabBarController.selectedViewController {
+            return topmostViewController(from: selectedViewController)
+        }
+        return viewController
     }
 }
