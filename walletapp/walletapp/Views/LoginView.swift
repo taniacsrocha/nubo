@@ -3,186 +3,279 @@ import SwiftUI
 struct LoginView: View {
     @State private var viewModel = LoginViewModel()
     @State private var isWelcomePresented = false
-
-    private let titleColor = Color(red: 0.20, green: 0.09, blue: 0.34)
-    private let accentColor = Color(red: 0.44, green: 0.20, blue: 0.73)
+    @State private var isRegisterPresented = false
 
     var body: some View {
         NavigationStack {
             GeometryReader { geometry in
-                let contentHeight = geometry.size.height
+                let scale = min(geometry.size.width / 285, geometry.size.height / 616)
 
-                ZStack {
-                    Color(uiColor: .systemBackground)
-                        .ignoresSafeArea()
+                ZStack(alignment: .top) {
+                    Color.white
+
+                    Image("login_header")
+                        .resizable()
+                        .frame(height: 115 * scale)
+                        .accessibilityHidden(true)
 
                     ScrollView {
                         VStack(spacing: 0) {
-                            Text("Wallet App")
-                                .font(.system(size: 23, weight: .bold))
-                                .multilineTextAlignment(.center)
-                                .foregroundStyle(titleColor)
-                                .padding(.top, contentHeight * 0.14)
+                            LoginBrand(scale: scale)
+                                .padding(.top, 58 * scale)
 
-                            Text("Sign up with")
-                                .font(.system(size: 10))
-                                .foregroundStyle(.gray.opacity(0.55))
-                                .padding(.top, contentHeight * 0.09)
-                                .padding(.bottom, 25)
+                            LoginHeading(scale: scale)
+                                .padding(.top, 35 * scale)
 
-                            HStack(spacing: 18) {
-                                socialButton(provider: "Google")
-                                socialButton(provider: "Facebook")
-                            }
-
-                            VStack(spacing: 18) {
-                                LoginInputField(
-                                    title: "Username",
-                                    icon: "person",
+                            VStack(spacing: 15 * scale) {
+                                LoginViewInputField(
+                                    title: "Nome",
+                                    icon: "login_profile",
                                     text: $viewModel.credentials.username,
                                     isPassword: false,
-                                    isPasswordVisible: $viewModel.isPasswordVisible
+                                    isPasswordVisible: $viewModel.isPasswordVisible,
+                                    scale: scale
                                 )
 
-                                LoginInputField(
-                                    title: "Password",
-                                    icon: "key",
+                                LoginViewInputField(
+                                    title: "Senha",
+                                    icon: "login_key",
                                     text: $viewModel.credentials.password,
                                     isPassword: true,
-                                    isPasswordVisible: $viewModel.isPasswordVisible
+                                    isPasswordVisible: $viewModel.isPasswordVisible,
+                                    scale: scale
                                 )
                             }
-                            .padding(.top, 38)
+                            .padding(.top, 33 * scale)
+                            .padding(.horizontal, 24 * scale)
 
-                            Button {
-                                viewModel.login()
-                            } label: {
+                            Button(action: viewModel.login) {
                                 Text("Login")
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.system(size: 13 * scale, weight: .semibold))
                                     .foregroundStyle(.white)
-                                    .frame(width: 193, height: 63)
-                                    .background(accentColor, in: RoundedRectangle(cornerRadius: 16))
+                                    .frame(width: 148 * scale, height: 50 * scale)
+                                    .background(AppColors.primary, in: Capsule())
                             }
-                            .padding(.top, 60)
+                            .buttonStyle(.plain)
+                            .padding(.top, 30 * scale)
 
-                            HStack(spacing: 3) {
-                                Text("Don’t have an account yet?")
-                                    .foregroundStyle(.gray.opacity(0.55))
-                                Button("Register") {
-                                    viewModel.register()
+                            HStack(spacing: 2 * scale) {
+                                Text("Ainda não tem uma conta?")
+                                    .foregroundStyle(Color(white: 0.75))
+                                Button("Cadastre-se") {
+                                    isRegisterPresented = true
                                 }
-                                .foregroundStyle(Color(red: 0.42, green: 0.70, blue: 1.0))
+                                    .foregroundStyle(AppColors.primary)
                             }
-                            .font(.system(size: 10))
-                            .padding(.top, 11)
-                            .padding(.bottom, 28)
+                            .font(.system(size: 8 * scale))
+                            .padding(.top, 15 * scale)
+
+                            Text("ou entre com")
+                                .font(.system(size: 9 * scale))
+                                .foregroundStyle(Color(white: 0.75))
+                                .padding(.top, 35 * scale)
+
+                            HStack(spacing: 8 * scale) {
+                                LoginProviderButton(
+                                    provider: "Google",
+                                    scale: scale,
+                                    isLoading: viewModel.isSigningInWithGoogle
+                                ) {
+                                    Task { @MainActor in
+                                        isWelcomePresented = await viewModel.loginWith(provider: "Google")
+                                    }
+                                }
+
+                                LoginProviderButton(provider: "Apple", scale: scale) {
+                                    Task { @MainActor in
+                                        isWelcomePresented = await viewModel.loginWith(provider: "Apple")
+                                    }
+                                }
+                            }
+                            .disabled(viewModel.isSigningInWithGoogle)
+                            .padding(.horizontal, 22 * scale)
+                            .padding(.top, 34 * scale)
+                            .padding(.bottom, 40 * scale)
                         }
                         .frame(maxWidth: .infinity)
-                        .frame(minHeight: contentHeight, alignment: .top)
-                        .padding(.horizontal, 30)
-                        .frame(maxWidth: 420)
-                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: geometry.size.height, alignment: .top)
                     }
                     .scrollIndicators(.hidden)
+                    .scrollDismissesKeyboard(.interactively)
                 }
+            }
+            .ignoresSafeArea(.container)
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $isRegisterPresented) {
+                RegisterView()
             }
             .navigationDestination(isPresented: $isWelcomePresented) {
                 WelcomeView()
             }
         }
-        .alert("Mabank Wallet", isPresented: $viewModel.isAlertPresented) {
+        .statusBarHidden()
+        .alert("Nubo", isPresented: $viewModel.isAlertPresented) {
             Button("OK", role: .cancel) { }
         } message: {
             Text(viewModel.alertMessage)
         }
     }
+}
 
-    private func socialButton(provider: String) -> some View {
-        Button {
-            Task { @MainActor in
-                isWelcomePresented = await viewModel.loginWith(provider: provider)
-            }
-        } label: {
-            HStack(spacing: 10) {
-                if provider == "Google" && viewModel.isSigningInWithGoogle {
-                    ProgressView()
-                        .tint(.gray)
-                    Text(viewModel.googleSignInStatus)
-                        .font(.system(size: 12, weight: .medium))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                } else if provider == "Google" {
-                    Text("G")
-                        .font(.system(size: 23, weight: .bold))
-                        .foregroundStyle(
-                            AngularGradient(
-                                colors: [.blue, .green, .yellow, .red, .blue],
-                                center: .center
-                            )
-                        )
-                } else {
-                    Text("f")
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundStyle(.white)
-                }
+private struct LoginBrand: View {
+    let scale: CGFloat
 
-                Text(provider)
-                    .font(.system(size: 15, weight: .medium))
+    var body: some View {
+        HStack(spacing: 5 * scale) {
+            Image("nubo_symbol")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 51 * scale, height: 51 * scale)
+
+            VStack(alignment: .leading, spacing: -3 * scale) {
+                Text("Nubo")
+                    .font(.system(size: 36 * scale, weight: .heavy))
+                    .foregroundStyle(Color(red: 0.075, green: 0.004, blue: 0.22))
+                Text("Smart Wallet")
+                    .font(.system(size: 12 * scale, weight: .medium))
+                    .tracking(0.5 * scale)
+                    .foregroundStyle(Color(red: 0.36, green: 0.28, blue: 0.48))
             }
-            .foregroundStyle(provider == "Google" ? Color.gray.opacity(0.65) : .white)
-            .frame(maxWidth: .infinity)
-            .frame(height: 60)
-            .background(
-                provider == "Google" ? Color.white : Color(red: 0.25, green: 0.40, blue: 0.76),
-                in: RoundedRectangle(cornerRadius: 16)
-            )
-            .shadow(color: .black.opacity(0.10), radius: 10, x: 0, y: 4)
         }
-        .disabled(viewModel.isSigningInWithGoogle)
-        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Nubo Smart Wallet")
     }
 }
 
-private struct LoginInputField: View {
+private struct LoginHeading: View {
+    let scale: CGFloat
+
+    var body: some View {
+        VStack(spacing: 4 * scale) {
+            Text("Acesse sua conta")
+                .font(.system(size: 19 * scale, weight: .bold))
+                .foregroundStyle(Color(red: 0.075, green: 0.004, blue: 0.22))
+
+            Text("Gerencie seus cartões com\nsegurança e praticidade")
+                .font(.system(size: 10 * scale, weight: .medium))
+                .foregroundStyle(Color(white: 0.55))
+                .multilineTextAlignment(.center)
+        }
+    }
+}
+
+private struct LoginViewInputField: View {
     let title: String
     let icon: String
     @Binding var text: String
     let isPassword: Bool
     @Binding var isPasswordVisible: Bool
+    let scale: CGFloat
 
     var body: some View {
-        HStack(spacing: 18) {
-            Image(systemName: icon)
-                .font(.system(size: 19))
-                .foregroundStyle(.gray.opacity(0.8))
-                .frame(width: 22)
+        HStack(spacing: 13 * scale) {
+            Image(icon)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(Color(white: 0.55))
+                .frame(width: 18 * scale, height: 18 * scale)
+                .accessibilityHidden(true)
 
             Group {
                 if isPassword && !isPasswordVisible {
                     SecureField(title, text: $text)
                 } else {
                     TextField(title, text: $text)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
                 }
             }
-            .font(.system(size: 15))
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .textContentType(isPassword ? .password : .username)
+            .font(.system(size: 12 * scale))
+            .foregroundStyle(Color(white: 0.35))
+            .tint(AppColors.primary)
 
             if isPassword {
                 Button {
                     isPasswordVisible.toggle()
                 } label: {
                     Image(systemName: isPasswordVisible ? "eye" : "eye.slash")
-                        .font(.system(size: 18))
-                        .foregroundStyle(.gray.opacity(0.8))
+                        .font(.system(size: 15 * scale, weight: .regular))
+                        .foregroundStyle(Color(white: 0.55))
+                        .frame(minWidth: 30 * scale, minHeight: 40 * scale)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(isPasswordVisible ? "Hide password" : "Show password")
+                .accessibilityLabel(isPasswordVisible ? "Ocultar senha" : "Mostrar senha")
             }
         }
-        .padding(.horizontal, 20)
-        .frame(height: 54)
-        .background(Color(red: 0.95, green: 0.95, blue: 0.95), in: RoundedRectangle(cornerRadius: 16))
+        .padding(.horizontal, 15 * scale)
+        .frame(height: 42 * scale)
+        .background(Color(red: 0.95, green: 0.945, blue: 0.965), in: RoundedRectangle(cornerRadius: 12 * scale))
+    }
+}
+
+struct LoginProviderButton: View {
+    let provider: String
+    let scale: CGFloat
+    var isLoading = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10 * scale) {
+                if isLoading {
+                    ProgressView()
+                        .tint(.gray)
+                } else if provider == "Google" {
+                    GoogleLoginMark()
+                        .frame(width: 18 * scale, height: 18 * scale)
+                } else {
+                    Image("login_apple")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 18 * scale, height: 20 * scale)
+                }
+
+                Text(isLoading ? "Aguarde..." : provider)
+                    .font(.system(size: 14 * scale, weight: provider == "Google" ? .medium : .regular))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(provider == "Google" ? Color(white: 0.45) : .white)
+            .frame(maxWidth: .infinity)
+            .frame(height: 42 * scale)
+            .background(provider == "Google" ? Color.white : Color.black, in: Capsule())
+            .overlay {
+                Capsule()
+                    .strokeBorder(Color.black.opacity(0.04), lineWidth: 1)
+            }
+            .shadow(color: .black.opacity(0.18), radius: 1, x: 0, y: 1.5)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Entrar com \(provider)")
+    }
+}
+
+// Draw the multicolor mark as vector artwork so it remains sharp at every size.
+private struct GoogleLoginMark: View {
+    var body: some View {
+        Canvas { context, size in
+            let factor = size.width / 24
+            context.scaleBy(x: factor, y: factor)
+            for (start, end, color) in [
+                (45.0, 135.0, Color.green),
+                (135.0, 195.0, Color.yellow),
+                (195.0, 315.0, Color.red),
+                (0.0, 45.0, Color.blue)
+            ] {
+                var arc = Path()
+                arc.addArc(center: CGPoint(x: 12, y: 12), radius: 9,
+                           startAngle: .degrees(start), endAngle: .degrees(end), clockwise: false)
+                context.stroke(arc, with: .color(color), lineWidth: 4.5)
+            }
+            context.fill(Path(CGRect(x: 12, y: 10, width: 11, height: 4.5)), with: .color(.blue))
+        }
+        .accessibilityHidden(true)
     }
 }
 
