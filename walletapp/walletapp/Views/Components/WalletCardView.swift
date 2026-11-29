@@ -1,0 +1,155 @@
+import SwiftUI
+
+struct WalletCardView: View {
+    let card: WalletCard
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 24)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color(red: 0.39, green: 0.39, blue: 0.82),
+                            Color(red: 0.58, green: 0.52, blue: 0.88)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+
+            CardArtworkPattern()
+                .stroke(
+                    LinearGradient(
+                        colors: [Color.cyan.opacity(0.7), .purple, Color.yellow.opacity(0.8)],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    ),
+                    style: StrokeStyle(lineWidth: 12, lineCap: .round)
+                )
+                .padding(.horizontal, -12)
+                .padding(.top, -24)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text(card.bank)
+                        .font(.system(size: 16, weight: .semibold))
+                    Spacer()
+                }
+
+                HStack {
+                    CardChip()
+                        .frame(width: 38, height: 29)
+                    Spacer()
+                    Image("contactless")
+                        .resizable()
+                        .renderingMode(.template)
+                        .scaledToFit()
+                        .frame(width: 28, height: 28)
+                }
+                .padding(.top, 22)
+
+                Spacer(minLength: 18)
+
+                Text(card.number)
+                    .font(.system(.title3, design: .monospaced).weight(.medium))
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
+
+                HStack(alignment: .bottom, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("Nome Titular")
+                            .font(.system(size: 9))
+                        Text(card.name)
+                            .font(.system(size: 11, weight: .semibold))
+                            .lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("Data expiração")
+                            .font(.system(size: 9))
+                        Text(card.expiry)
+                            .font(.system(size: 11, weight: .semibold))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    if card.displayBrand.lowercased() == "visa" {
+                        Image("visa_logo")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 55, height: 23)
+                    } else {
+                        Text(card.displayBrand.uppercased())
+                            .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    }
+                }
+                .padding(.top, 19)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 11)
+                .background(.white.opacity(0.22))
+                .overlay(alignment: .top) {
+                    Rectangle().fill(.white.opacity(0.22)).frame(height: 1)
+                }
+                .padding(.horizontal, -18)
+                .padding(.bottom, -18)
+            }
+            .foregroundStyle(.white)
+            .padding(18)
+        }
+        .aspectRatio(1.42, contentMode: .fit)
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .shadow(color: AppColors.primary.opacity(0.2), radius: 12, x: 0, y: 7)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(card.displayBrand), cartão final \(card.lastFourDigits), validade \(card.expiry)")
+    }
+}
+
+private struct CardChip: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 6)
+            .fill(Color(red: 1, green: 0.82, blue: 0.46))
+            .overlay {
+                GeometryReader { geometry in
+                    Path { path in
+                        let width = geometry.size.width
+                        let height = geometry.size.height
+                        path.move(to: CGPoint(x: 0, y: height / 2))
+                        path.addLine(to: CGPoint(x: width, y: height / 2))
+                        path.move(to: CGPoint(x: width / 2, y: 0))
+                        path.addLine(to: CGPoint(x: width / 2, y: height))
+                        path.move(to: CGPoint(x: width * 0.28, y: 0))
+                        path.addLine(to: CGPoint(x: width * 0.28, y: height))
+                        path.move(to: CGPoint(x: width * 0.72, y: 0))
+                        path.addLine(to: CGPoint(x: width * 0.72, y: height))
+                    }
+                    .stroke(AppColors.primary.opacity(0.8), lineWidth: 1.2)
+                }
+                .padding(5)
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+private struct CardArtworkPattern: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: -rect.width * 0.1, y: rect.height * 0.13))
+        path.addCurve(
+            to: CGPoint(x: rect.width * 0.56, y: rect.height * 0.58),
+            control1: CGPoint(x: rect.width * 0.1, y: -rect.height * 0.15),
+            control2: CGPoint(x: rect.width * 0.3, y: rect.height * 0.85)
+        )
+        path.addCurve(
+            to: CGPoint(x: rect.width * 0.68, y: rect.height * 0.24),
+            control1: CGPoint(x: rect.width * 0.84, y: rect.height * 0.32),
+            control2: CGPoint(x: rect.width * 0.4, y: rect.height * 0.08)
+        )
+        path.addCurve(
+            to: CGPoint(x: rect.width * 1.1, y: rect.height * 0.78),
+            control1: CGPoint(x: rect.width * 0.56, y: rect.height * 0.52),
+            control2: CGPoint(x: rect.width * 0.78, y: rect.height * 0.9)
+        )
+        return path
+    }
+}
