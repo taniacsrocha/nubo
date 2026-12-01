@@ -116,10 +116,10 @@ private struct RegisterHeading: View {
 
     var body: some View {
         VStack(spacing: 24 * scale) {
-            Image("nubo_symbol")
+            Image("nubo_onboarding_cards")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 62 * scale, height: 62 * scale)
+                .frame(width: 90 * scale, height: 90 * scale)
                 .accessibilityLabel("Nubo")
 
             Text("Sua liberdade financeira\ncomeça aqui.")
