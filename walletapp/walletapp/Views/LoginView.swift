@@ -125,22 +125,10 @@ private struct LoginBrand: View {
     let scale: CGFloat
 
     var body: some View {
-        HStack(spacing: 5 * scale) {
-            Image("nubo_symbol")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 51 * scale, height: 51 * scale)
-
-            VStack(alignment: .leading, spacing: -3 * scale) {
-                Text("Nubo")
-                    .font(.system(size: 36 * scale, weight: .heavy))
-                    .foregroundStyle(Color(red: 0.075, green: 0.004, blue: 0.22))
-                Text("Smart Wallet")
-                    .font(.system(size: 12 * scale, weight: .medium))
-                    .tracking(0.5 * scale)
-                    .foregroundStyle(Color(red: 0.36, green: 0.28, blue: 0.48))
-            }
-        }
+        Image("nubo_smart_wallet")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 225 * scale, height: 75 * scale)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Nubo Smart Wallet")
     }
