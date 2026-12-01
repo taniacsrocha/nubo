@@ -109,7 +109,7 @@ struct LoginView: View {
                 RegisterView()
             }
             .navigationDestination(isPresented: $isWelcomePresented) {
-                WelcomeView()
+                HomeView()
             }
         }
         .statusBarHidden()
