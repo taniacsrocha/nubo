@@ -53,6 +53,63 @@ actor MockWalletCardRepository: WalletCardRepository {
     }
 }
 
+private enum WalletCardRepositoryError: LocalizedError {
+    case insufficientGeneratedCards
+
+    var errorDescription: String? {
+        "A CardGenr precisa retornar pelo menos dois cartões para a carteira."
+    }
+}
+
+actor CardGenrWalletCardRepository: WalletCardRepository {
+    private var cards: [WalletCard]?
+    private var preferencesByCardID: [String: CardPreferences] = [:]
+
+    func fetchCards() async throws -> [WalletCard] {
+        if let cards {
+            return cards
+        }
+
+        let generatedCards = try await CardGeneratorAPI.fetchCards(
+            for: .visa,
+            count: 2,
+            country: "US"
+        )
+        guard generatedCards.count >= 2 else {
+            throw WalletCardRepositoryError.insufficientGeneratedCards
+        }
+
+        let walletCards = generatedCards.enumerated().map { index, generatedCard in
+            WalletCard(
+                id: generatedCard.id,
+                number: generatedCard.number,
+                type: generatedCard.type,
+                expiry: generatedCard.expiry,
+                cvv: generatedCard.cvv,
+                name: generatedCard.name ?? "Ítalo Rocha",
+                bank: "Nubo Bank",
+                status: "Ativo",
+                isVirtual: !index.isMultiple(of: 2)
+            )
+        }
+        cards = walletCards
+        return walletCards
+    }
+
+    func fetchPreferences(for cardID: String) async throws -> CardPreferences {
+        preferencesByCardID[cardID] ?? .defaults
+    }
+
+    func savePreferences(_ preferences: CardPreferences, for cardID: String) async throws {
+        preferencesByCardID[cardID] = preferences
+    }
+
+    func deleteCard(id: String) async throws {
+        cards?.removeAll { $0.id == id }
+        preferencesByCardID[id] = nil
+    }
+}
+
 @MainActor
 @Observable
 final class WalletViewModel {
