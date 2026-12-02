@@ -10,45 +10,40 @@ struct HomeView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                Group {
-                    switch selectedTab {
-                    case .home:
-                        HomeDashboardView(viewModel: viewModel) {
-                            selectedTab = .cards
-                        }
-                    case .cards:
-                        CardSettingsView(viewModel: viewModel) {
-                            selectedTab = .home
-                        }
+        VStack(spacing: 0) {
+            Group {
+                switch selectedTab {
+                case .home:
+                    HomeDashboardView(viewModel: viewModel) {
+                        selectedTab = .cards
+                    }
+                case .cards:
+                    CardSettingsView(viewModel: viewModel) {
+                        selectedTab = .home
                     }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                HomeTabBar(selection: $selectedTab)
+            HomeTabBar(selection: $selectedTab)
+        }
+        .background(.white)
+        .toolbar(.hidden, for: .navigationBar)
+        .task {
+            if !viewModel.hasLoaded {
+                await viewModel.loadCards()
             }
-            .background(.white)
-            .navigationDestination(for: WalletCard.self) { card in
-                CardDetailsView(card: card, viewModel: viewModel)
-            }
-            .toolbar(.hidden, for: .navigationBar)
-            .task {
-                if !viewModel.hasLoaded {
-                    await viewModel.loadCards()
-                }
-            }
-            .alert(
-                "Nubo",
-                isPresented: Binding(
-                    get: { viewModel.errorMessage != nil },
-                    set: { if !$0 { viewModel.errorMessage = nil } }
-                )
-            ) {
-                Button("OK", role: .cancel) { viewModel.errorMessage = nil }
-            } message: {
-                Text(viewModel.errorMessage ?? "")
-            }
+        }
+        .alert(
+            "Nubo",
+            isPresented: Binding(
+                get: { viewModel.errorMessage != nil },
+                set: { if !$0 { viewModel.errorMessage = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) { viewModel.errorMessage = nil }
+        } message: {
+            Text(viewModel.errorMessage ?? "")
         }
     }
 }
@@ -359,5 +354,7 @@ private struct TransactionRow: View {
 }
 
 #Preview {
-    HomeView()
+    NavigationStack {
+        HomeView()
+    }
 }

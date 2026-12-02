@@ -47,7 +47,7 @@ struct CardSettingsView: View {
                 } else if let selectedCard {
                     WalletCardView(card: selectedCard)
 
-                    NavigationLink(value: selectedCard) {
+                    NavigationLink(destination: CardDetailsView(card: selectedCard, viewModel: viewModel)) {
                         HStack(spacing: 12) {
                             Text("Mostrar detalhes")
                             Image(systemName: "arrow.right")

@@ -23,9 +23,9 @@ struct OnboardingView: View {
 
                 AnimatedBackground()
 
-                // SIMBOLO FIXO DA NUBO
+                // CARTOES ROXOS EM 3D
 
-                Image("nubo_onboarding_symbol")
+                Image("nubo_onboarding_cards")
                     .resizable()
                     .scaledToFit()
                     .frame(
@@ -69,7 +69,7 @@ struct OnboardingView: View {
                 // TEXTO DE APRESENTACAO
 
                 Text(
-                    "Seus Cartões, gastos\ne limites, tudo em um\nsó lugar."
+                    "Seus cartões, gastos\ne limites, tudo em um\nsó lugar."
                 )
                 .font(
                     .system(
