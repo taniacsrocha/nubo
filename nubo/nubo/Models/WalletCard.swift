@@ -10,6 +10,11 @@ struct WalletCard: Identifiable, Hashable, Sendable {
     let bank: String
     let status: String
     let isVirtual: Bool
+    let address: String
+    let city: String
+    let state: String
+    let zipcode: String
+    let country: String
 
     var lastFourDigits: String {
         String(number.filter(\.isNumber).suffix(4))

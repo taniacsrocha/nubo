@@ -20,7 +20,12 @@ actor MockWalletCardRepository: WalletCardRepository {
             name: "Ítalo Rocha",
             bank: "Nubo Bank",
             status: "Ativo",
-            isVirtual: false
+            isVirtual: false,
+            address: "Rua da Colina",
+            city: "Cabo Branco",
+            state: "Paraiba",
+            zipcode: "250.050-260",
+            country: "Brasil"
         ),
         WalletCard(
             id: "mastercard-001",
@@ -31,7 +36,12 @@ actor MockWalletCardRepository: WalletCardRepository {
             name: "Ítalo Rocha",
             bank: "Nubo Bank",
             status: "Ativo",
-            isVirtual: true
+            isVirtual: true,
+            address: "Rua da Colina",
+            city: "Cabo Branco",
+            state: "Paraiba",
+            zipcode: "250.050-260",
+            country: "Brasil"
         )
     ]
 
@@ -89,7 +99,12 @@ actor CardGenrWalletCardRepository: WalletCardRepository {
                 name: generatedCard.name ?? "Ítalo Rocha",
                 bank: "Nubo Bank",
                 status: "Ativo",
-                isVirtual: !index.isMultiple(of: 2)
+                isVirtual: !index.isMultiple(of: 2),
+                address: generatedCard.address ?? "Rua da Colina",
+                city: generatedCard.city ?? "Cabo Branco",
+                state: generatedCard.state ?? "Paraiba",
+                zipcode: generatedCard.zipcode ?? "250.050-260",
+                country: generatedCard.country ?? "Brasil"
             )
         }
         cards = walletCards
