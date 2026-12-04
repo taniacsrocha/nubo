@@ -1,6 +1,6 @@
 //
 //  AnimatedBackground.swift
-//  walletapp
+//  nubo
 //
 //  Created by Italo Rocha on 01/12/26.
 //
