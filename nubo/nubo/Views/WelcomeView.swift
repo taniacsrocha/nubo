@@ -78,7 +78,7 @@ struct WelcomeView: View {
             .frame(maxWidth: .infinity)
         }
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
-        .navigationTitle("Wallet App")
+        .navigationTitle("Nubo")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden()
         .task {

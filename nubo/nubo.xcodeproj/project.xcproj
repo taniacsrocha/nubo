@@ -28,13 +28,13 @@
   "files": [
     {
       "kind": "folder",
-      "path": "walletapp",
+      "path": "nubo",
       "target-membership": [
-        "walletapp",
+        "nubo",
       ],
       "membership-exceptions": [
         {
-          "target": "walletapp",
+          "target": "nubo",
           "exclusions": [
             "Info.plist",
           ],
@@ -44,15 +44,15 @@
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/walletapp.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/nubo.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
       ],
     },
   ],
   "targets": [
     {
-      "name": "walletapp",
+      "name": "nubo",
       "id": "000000000000000100000000",
-      "product": "Products/walletapp.app",
+      "product": "Products/nubo.app",
       "product-type": "application",
       "build-phases": [
         "compile-sources",
@@ -81,7 +81,7 @@
         "ENABLE_PREVIEWS": "YES",
         "ENABLE_USER_SELECTED_FILES": "readonly",
         "GENERATE_INFOPLIST_FILE": "NO",
-        "INFOPLIST_FILE": "walletapp/Info.plist",
+        "INFOPLIST_FILE": "nubo/Info.plist",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]": "YES",

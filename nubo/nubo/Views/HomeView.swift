@@ -5,7 +5,7 @@ struct HomeView: View {
     @State private var selectedTab: HomeTab = .home
 
     init(repository: (any WalletCardRepository)? = nil) {
-        let repository = repository ?? MockWalletCardRepository()
+        let repository = repository ?? CardGenrWalletCardRepository()
         _viewModel = State(initialValue: WalletViewModel(repository: repository))
     }
 
@@ -159,6 +159,16 @@ private struct HomeTabBarNotch: Shape {
 private struct HomeDashboardView: View {
     let viewModel: WalletViewModel
     let onShowCards: () -> Void
+    @State private var selectedCardIndex = 0
+
+    private var selectedCard: WalletCard? {
+        guard viewModel.cards.indices.contains(selectedCardIndex) else { return nil }
+        return viewModel.cards[selectedCardIndex]
+    }
+
+    private var selectedSnapshot: HomeCardSnapshot {
+        HomeCardSnapshot.samples[selectedCardIndex % HomeCardSnapshot.samples.count]
+    }
 
     var body: some View {
         ScrollView {
@@ -206,19 +216,49 @@ private struct HomeDashboardView: View {
                     Text("Good afternoon")
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.68))
-                    Text("Italo Rocha")
+                    Text(selectedCard?.name ?? "Ítalo Rocha")
                         .font(.headline.weight(.bold))
                         .foregroundStyle(.white)
+                    if let selectedCard {
+                        Text("\(selectedCard.displayBrand) •••• \(selectedCard.lastFourDigits)")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.78))
+                    }
                 }
                 Spacer()
                 VStack(spacing: 2) {
-                    Image(systemName: "arrowtriangle.up.fill")
-                    Image(systemName: "arrowtriangle.down.fill")
+                    Button {
+                        moveSelectedCard(by: -1)
+                    } label: {
+                        Image("home_arrow_top")
+                            .resizable()
+                            .renderingMode(.template)
+                            .scaledToFit()
+                            .frame(width: 13, height: 10)
+                            .frame(width: 38, height: 22)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Cartão anterior")
+
+                    Button {
+                        moveSelectedCard(by: 1)
+                    } label: {
+                        Image("home_arrow_bottom")
+                            .resizable()
+                            .renderingMode(.template)
+                            .scaledToFit()
+                            .frame(width: 13, height: 10)
+                            .frame(width: 38, height: 22)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Próximo cartão")
                 }
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 38, height: 46)
                 .background(.white.opacity(0.2), in: Capsule())
+                .disabled(viewModel.cards.count < 2)
+                .opacity(viewModel.cards.count < 2 ? 0.55 : 1)
             }
             .padding(.bottom, 50)
 
@@ -227,7 +267,7 @@ private struct HomeDashboardView: View {
                 .foregroundStyle(.white.opacity(0.8))
 
             HStack(alignment: .bottom) {
-                Text("R$ 8.640,00")
+                Text(selectedSnapshot.balance)
                     .font(.system(size: 31, weight: .bold, design: .rounded))
                 Spacer()
                 Text("+14.35%")
@@ -265,6 +305,12 @@ private struct HomeDashboardView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 29))
             }
         }
+    }
+
+    private func moveSelectedCard(by offset: Int) {
+        let cardCount = viewModel.cards.count
+        guard cardCount > 1 else { return }
+        selectedCardIndex = (selectedCardIndex + offset + cardCount) % cardCount
     }
 
     @ViewBuilder
@@ -315,12 +361,50 @@ private struct HomeDashboardView: View {
                     .foregroundStyle(.secondary)
             }
 
-            TransactionRow(merchant: "Netflix", detail: "Month subscription", amount: "R$ 12,00", image: "netflix")
-            TransactionRow(merchant: "Paypal", detail: "Tax", amount: "R$ 10,00", image: "paypal_logo")
-            TransactionRow(merchant: "Paylater", detail: "Buy item", amount: "R$ 2,00", image: "paylater")
+            ForEach(selectedSnapshot.transactions) { transaction in
+                TransactionRow(
+                    merchant: transaction.merchant,
+                    detail: transaction.detail,
+                    amount: transaction.amount,
+                    image: transaction.image
+                )
+            }
         }
         .padding(.top, 2)
     }
+}
+
+private struct HomeCardSnapshot {
+    let balance: String
+    let transactions: [HomeTransaction]
+
+    static let samples = [
+        HomeCardSnapshot(
+            balance: "R$ 8.640,00",
+            transactions: [
+                HomeTransaction(merchant: "Netflix", detail: "Month subscription", amount: "R$ 12,00", image: "netflix"),
+                HomeTransaction(merchant: "Paypal", detail: "Tax", amount: "R$ 10,00", image: "paypal_logo"),
+                HomeTransaction(merchant: "Paylater", detail: "Buy item", amount: "R$ 2,00", image: "paylater")
+            ]
+        ),
+        HomeCardSnapshot(
+            balance: "R$ 3.275,50",
+            transactions: [
+                HomeTransaction(merchant: "Netflix", detail: "Month subscription", amount: "R$ 39,90", image: "netflix"),
+                HomeTransaction(merchant: "Paypal", detail: "Tax", amount: "R$ 24,50", image: "paypal_logo"),
+                HomeTransaction(merchant: "Paylater", detail: "Buy item", amount: "R$ 7,99", image: "paylater")
+            ]
+        )
+    ]
+}
+
+private struct HomeTransaction: Identifiable {
+    let merchant: String
+    let detail: String
+    let amount: String
+    let image: String
+
+    var id: String { merchant }
 }
 
 private struct TransactionRow: View {

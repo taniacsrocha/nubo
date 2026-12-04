@@ -45,7 +45,10 @@ struct CardSettingsView: View {
                     ProgressView("Carregando cartões...")
                         .frame(maxWidth: .infinity, minHeight: 240)
                 } else if let selectedCard {
-                    WalletCardView(card: selectedCard)
+                    Image("seus_cards_image")
+                        .resizable()
+                        .scaledToFit()
+                        .accessibilityLabel("Cartões Nubo")
 
                     NavigationLink(destination: CardDetailsView(card: selectedCard, viewModel: viewModel)) {
                         HStack(spacing: 12) {
