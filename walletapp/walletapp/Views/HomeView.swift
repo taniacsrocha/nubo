@@ -5,7 +5,7 @@ struct HomeView: View {
     @State private var selectedTab: HomeTab = .home
 
     init(repository: (any WalletCardRepository)? = nil) {
-        let repository = repository ?? MockWalletCardRepository()
+        let repository = repository ?? AppDatabase.shared.repositories.cards
         _viewModel = State(initialValue: WalletViewModel(repository: repository))
     }
 
