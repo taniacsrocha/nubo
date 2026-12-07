@@ -3,6 +3,7 @@ import SwiftUI
 struct HomeView: View {
     @State private var viewModel: WalletViewModel
     @State private var selectedTab: HomeTab = .home
+    @State private var isShowingPurchases = false
 
     init(repository: (any WalletCardRepository)? = nil) {
         let repository = repository ?? CardGenrWalletCardRepository()
@@ -14,9 +15,11 @@ struct HomeView: View {
             Group {
                 switch selectedTab {
                 case .home:
-                    HomeDashboardView(viewModel: viewModel) {
-                        selectedTab = .cards
-                    }
+                    HomeDashboardView(
+                        viewModel: viewModel,
+                        onShowCards: { selectedTab = .cards },
+                        onShowPurchases: { isShowingPurchases = true }
+                    )
                 case .cards:
                     CardSettingsView(viewModel: viewModel) {
                         selectedTab = .home
@@ -29,6 +32,9 @@ struct HomeView: View {
         }
         .background(.white)
         .toolbar(.hidden, for: .navigationBar)
+        .navigationDestination(isPresented: $isShowingPurchases) {
+            PurchasesView()
+        }
         .task {
             if !viewModel.hasLoaded {
                 await viewModel.loadCards()
@@ -159,6 +165,7 @@ private struct HomeTabBarNotch: Shape {
 private struct HomeDashboardView: View {
     let viewModel: WalletViewModel
     let onShowCards: () -> Void
+    let onShowPurchases: () -> Void
     @State private var selectedCardIndex = 0
 
     private var selectedCard: WalletCard? {
@@ -280,7 +287,7 @@ private struct HomeDashboardView: View {
             HStack(spacing: 0) {
                 quickAction("Transferências", image: "transferencias")
                 quickAction("Pagamentos", image: "pagamentos")
-                quickAction("Compras", image: "compras")
+                quickAction("Compras", image: "compras", onTap: onShowPurchases)
                 quickAction("Novo cartão", image: "novo_cartao", onTap: onShowCards)
             }
             .padding(.top, 34)
@@ -356,9 +363,14 @@ private struct HomeDashboardView: View {
                     .font(.headline)
                     .foregroundStyle(AppColors.textPrimary)
                 Spacer()
-                Text("Ver tudo")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Button(action: onShowPurchases) {
+                    Text("Ver tudo")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
 
             ForEach(selectedSnapshot.transactions) { transaction in
