@@ -7,8 +7,8 @@ struct CardSettingsView: View {
     @State private var selectedCardType: CardType = .physical
     @State private var activeInfoAlert: CardSettingsAlert?
 
-    private var selectedCard: WalletCard? {
-        viewModel.cards.first { $0.isVirtual == (selectedCardType == .virtual) }
+    private var selectedCards: [WalletCard] {
+        viewModel.cards.filter { $0.isVirtual == (selectedCardType == .virtual) }
     }
 
     private var physicalCardCount: Int {
@@ -52,29 +52,34 @@ struct CardSettingsView: View {
                 if viewModel.isLoading && viewModel.cards.isEmpty {
                     ProgressView("Carregando cartões...")
                         .frame(maxWidth: .infinity, minHeight: 240)
-                } else if let selectedCard {
-                    cardStack(for: selectedCard)
+                } else if !selectedCards.isEmpty {
+                    ForEach(selectedCards) { card in
+                        VStack(spacing: 18) {
+                            cardStack(for: card)
 
-                    NavigationLink(destination: CardDetailsView(card: selectedCard, viewModel: viewModel)) {
-                        HStack(spacing: 12) {
-                            Text("Ver detalhes")
-                            Image(systemName: "arrow.right")
+                            NavigationLink(destination: CardDetailsView(card: card, viewModel: viewModel)) {
+                                HStack(spacing: 12) {
+                                    Text("Ver detalhes")
+                                    Image(systemName: "arrow.right")
+                                }
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 20)
+                                .frame(height: 46)
+                                .background(AppColors.primary, in: Capsule())
+                                .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.plain)
+
+                            Text("Configurações do cartão")
+                                .font(.system(size: 17, weight: .medium))
+                                .foregroundStyle(Color(white: 0.21))
+                                .padding(.top, 4)
+
+                            settingsPanel(for: card)
                         }
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 20)
-                        .frame(height: 46)
-                        .background(AppColors.primary, in: Capsule())
-                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 12)
                     }
-                    .buttonStyle(.plain)
-
-                    Text("Configurações do cartão")
-                        .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(Color(white: 0.21))
-                        .padding(.top, 4)
-
-                    settingsPanel(for: selectedCard)
                 } else {
                     ContentUnavailableView(
                         selectedCardType == .physical ? "Nenhum cartão físico" : "Nenhum cartão virtual",
@@ -91,6 +96,10 @@ struct CardSettingsView: View {
         }
         .scrollIndicators(.hidden)
         .background(.white)
+        .onAppear(perform: selectAvailableCardType)
+        .onChange(of: viewModel.cards.map(\.isVirtual)) { _, _ in
+            selectAvailableCardType()
+        }
         .alert(item: $activeInfoAlert) { alert in
             Alert(
                 title: Text(alert.title),
@@ -98,6 +107,15 @@ struct CardSettingsView: View {
                 dismissButton: .default(Text("OK"))
             )
         }
+    }
+
+    private func selectAvailableCardType() {
+        guard !viewModel.cards.isEmpty,
+              !viewModel.cards.contains(where: { $0.isVirtual == (selectedCardType == .virtual) }),
+              let firstCard = viewModel.cards.first else {
+            return
+        }
+        selectedCardType = firstCard.isVirtual ? .virtual : .physical
     }
 
     private var header: some View {
