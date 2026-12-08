@@ -6,38 +6,36 @@ struct CardDetailsView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var showsDeleteConfirmation = false
+    @State private var showsSecurityCode = false
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 22) {
                 header
                 WalletCardView(card: card)
 
-                VStack(spacing: 0) {
-                    detailRow("Nome", value: card.name)
-                    detailRow("Banco", value: card.bank)
-                    detailRow("Conta", value: "•••• •••• •••• \(card.lastFourDigits)")
-                    detailRow("Status", value: card.status)
-                    detailRow("Validade", value: card.expiry, isLast: true)
-                }
-                .padding(.horizontal, 16)
-                .background(.white, in: RoundedRectangle(cornerRadius: 18))
+                cardInformation
+                addressInformation
 
                 Button(role: .destructive) {
                     showsDeleteConfirmation = true
                 } label: {
-                    Text("Excluir Cartão")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(AppColors.primary)
+                    Text("Excluir cartão")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
+                        .frame(height: 58)
+                        .background(AppColors.primary, in: Capsule())
                 }
-                .padding(.top, 10)
+                .buttonStyle(.plain)
+                .padding(.top, 8)
             }
-            .padding(20)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 30)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
         }
+        .scrollIndicators(.hidden)
         .background(.white)
         .toolbar(.hidden, for: .navigationBar)
         .confirmationDialog(
@@ -59,7 +57,7 @@ struct CardDetailsView: View {
     }
 
     private var header: some View {
-        HStack {
+        ZStack {
             Button {
                 dismiss()
             } label: {
@@ -72,35 +70,87 @@ struct CardDetailsView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Voltar")
-
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             Text("Detalhes do cartão")
-                .font(.system(size: 22, weight: .bold))
+                .font(.system(size: 25, weight: .bold))
+                .foregroundStyle(AppColors.textPrimary)
+                .frame(maxWidth: .infinity)
+                .padding(.leading, 6)
+        }
+        .padding(.top, 12)
+    }
+
+    private var cardInformation: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Informações do cartão")
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(AppColors.textPrimary)
+
+            VStack(alignment: .leading, spacing: 12) {
+                detailRow("Titular", value: card.name)
+                detailRow("Bandeira", value: card.displayBrand)
+                detailRow("Numero", value: card.number)
+                detailRow("Validade", value: card.expiry)
+                securityCodeRow
+            }
+        }
+        .padding(.top, 2)
+    }
+
+    private var addressInformation: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Endereço")
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(AppColors.textPrimary)
+
+            VStack(alignment: .leading, spacing: 12) {
+                detailRow("Logradouro", value: card.address)
+                detailRow("Cidade", value: card.city)
+                detailRow("Estado", value: card.state)
+                detailRow("Codigo postal", value: card.zipcode)
+                detailRow("Pais", value: card.country)
+            }
+        }
+    }
+
+    private var securityCodeRow: some View {
+        HStack(alignment: .center, spacing: 16) {
+            Text("Código de segurança")
+                .foregroundStyle(.secondary)
+                .frame(width: 170, alignment: .leading)
+
+            Text(showsSecurityCode ? card.cvv : "•••")
+                .font(.system(size: 16, weight: .medium, design: .rounded))
                 .foregroundStyle(AppColors.textPrimary)
 
             Spacer()
-            Color.clear.frame(width: 42, height: 42)
+
+            Button {
+                showsSecurityCode.toggle()
+            } label: {
+                Image(systemName: showsSecurityCode ? "eye.slash" : "eye")
+                    .font(.system(size: 21, weight: .regular))
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(showsSecurityCode ? "Ocultar código de segurança" : "Mostrar código de segurança")
         }
-        .padding(.top, 8)
+        .font(.system(size: 16))
+        .frame(minHeight: 22)
     }
 
-    private func detailRow(_ title: String, value: String, isLast: Bool = false) -> some View {
+    private func detailRow(_ title: String, value: String) -> some View {
         HStack(spacing: 16) {
             Text(title)
                 .foregroundStyle(.secondary)
-            Spacer(minLength: 8)
+                .frame(width: 170, alignment: .leading)
             Text(value)
-                .fontWeight(.medium)
                 .foregroundStyle(AppColors.textPrimary)
-                .multilineTextAlignment(.trailing)
+                .font(.system(size: 16, weight: .medium))
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .font(.subheadline)
-        .padding(.vertical, 15)
-        .overlay(alignment: .bottom) {
-            if !isLast {
-                Divider()
-            }
-        }
+        .font(.system(size: 16))
+        .frame(minHeight: 22)
     }
 }

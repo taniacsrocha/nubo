@@ -90,7 +90,15 @@ final class LoginViewModel {
                 withIDToken: idToken,
                 accessToken: googleResult.user.accessToken.tokenString
             )
-            try await Auth.auth().signIn(with: credential)
+            let authResult = try await Auth.auth().signIn(with: credential)
+
+            googleSignInStatus = "Saving your profile..."
+            try await AppDatabase.shared.repositories.session.signIn(UserProfile(
+                id: authResult.user.uid,
+                name: googleResult.user.profile?.name ?? authResult.user.displayName ?? "",
+                email: googleResult.user.profile?.email ?? authResult.user.email ?? "",
+                provider: .google
+            ))
             return true
         } catch {
             let stage = googleSignInStatus.lowercased()

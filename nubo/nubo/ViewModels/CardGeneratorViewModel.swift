@@ -51,21 +51,17 @@ final class CardGeneratorViewModel {
     }
 
     private func fetchCards(for brand: CardBrand) async throws -> [GeneratedTestCard] {
-        try await CardGeneratorAPI.fetchCards(for: brand, count: 2, country: "US")
+        try await CardGeneratorAPI.fetchCards(for: brand)
     }
 }
 
 enum CardGeneratorAPI {
-    static func fetchCards(
-        for brand: CardBrand,
-        count: Int,
-        country: String
-    ) async throws -> [GeneratedTestCard] {
+    static func fetchCards(for brand: CardBrand) async throws -> [GeneratedTestCard] {
         var components = URLComponents(string: "https://cardgenr.com/api/v1/generate")
         components?.queryItems = [
             URLQueryItem(name: "type", value: brand.rawValue),
-            URLQueryItem(name: "count", value: String(count)),
-            URLQueryItem(name: "country", value: country)
+            URLQueryItem(name: "count", value: "1"),
+            URLQueryItem(name: "country", value: "BR")
         ]
         guard let url = components?.url else {
             throw CardGeneratorAPIError.invalidURL

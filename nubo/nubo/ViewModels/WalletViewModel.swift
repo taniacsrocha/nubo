@@ -20,7 +20,12 @@ actor MockWalletCardRepository: WalletCardRepository {
             name: "Ítalo Rocha",
             bank: "Nubo Bank",
             status: "Ativo",
-            isVirtual: false
+            isVirtual: false,
+            address: "Rua da Colina",
+            city: "Cabo Branco",
+            state: "Paraiba",
+            zipcode: "250.050-260",
+            country: "Brasil"
         ),
         WalletCard(
             id: "mastercard-001",
@@ -31,7 +36,12 @@ actor MockWalletCardRepository: WalletCardRepository {
             name: "Ítalo Rocha",
             bank: "Nubo Bank",
             status: "Ativo",
-            isVirtual: true
+            isVirtual: true,
+            address: "Rua da Colina",
+            city: "Cabo Branco",
+            state: "Paraiba",
+            zipcode: "250.050-260",
+            country: "Brasil"
         )
     ]
 
@@ -53,60 +63,63 @@ actor MockWalletCardRepository: WalletCardRepository {
     }
 }
 
-private enum WalletCardRepositoryError: LocalizedError {
-    case insufficientGeneratedCards
-
-    var errorDescription: String? {
-        "A CardGenr precisa retornar pelo menos dois cartões para a carteira."
-    }
-}
-
 actor CardGenrWalletCardRepository: WalletCardRepository {
+    private let cardRepository: SwiftDataWalletCardRepository
+    private let sessionRepository: SwiftDataSessionRepository
     private var cards: [WalletCard]?
-    private var preferencesByCardID: [String: CardPreferences] = [:]
+
+    init(
+        cardRepository: SwiftDataWalletCardRepository,
+        sessionRepository: SwiftDataSessionRepository
+    ) {
+        self.cardRepository = cardRepository
+        self.sessionRepository = sessionRepository
+    }
 
     func fetchCards() async throws -> [WalletCard] {
         if let cards {
             return cards
         }
 
-        let generatedCards = try await CardGeneratorAPI.fetchCards(
-            for: .visa,
-            count: 2,
-            country: "US"
-        )
-        guard generatedCards.count >= 2 else {
-            throw WalletCardRepositoryError.insufficientGeneratedCards
+        let storedCards = try await cardRepository.fetchCards()
+        if !storedCards.isEmpty {
+            cards = storedCards
+            return storedCards
         }
 
-        let walletCards = generatedCards.enumerated().map { index, generatedCard in
-            WalletCard(
-                id: generatedCard.id,
-                number: generatedCard.number,
-                type: generatedCard.type,
-                expiry: generatedCard.expiry,
-                cvv: generatedCard.cvv,
-                name: generatedCard.name ?? "Ítalo Rocha",
-                bank: "Nubo Bank",
-                status: "Ativo",
-                isVirtual: !index.isMultiple(of: 2)
-            )
+        let profile = try await sessionRepository.currentUser()
+        var generatedCards: [GeneratedTestCard] = []
+        for brand in CardBrand.defaultSearchBrands {
+            generatedCards.append(contentsOf: try await CardGeneratorAPI.fetchCards(for: brand))
         }
-        cards = walletCards
-        return walletCards
+
+        let drafts = generatedCards.compactMap {
+            NewWalletCard(generated: $0, holderName: profile?.name)
+        }
+        guard drafts.count == generatedCards.count else {
+            throw WalletDatabaseError.invalidInput("A API retornou uma validade de cartão inválida.")
+        }
+
+        for draft in drafts {
+            _ = try await cardRepository.addCard(draft)
+        }
+
+        let persistedCards = try await cardRepository.fetchCards()
+        cards = persistedCards
+        return persistedCards
     }
 
     func fetchPreferences(for cardID: String) async throws -> CardPreferences {
-        preferencesByCardID[cardID] ?? .defaults
+        try await cardRepository.fetchPreferences(for: cardID)
     }
 
     func savePreferences(_ preferences: CardPreferences, for cardID: String) async throws {
-        preferencesByCardID[cardID] = preferences
+        try await cardRepository.savePreferences(preferences, for: cardID)
     }
 
     func deleteCard(id: String) async throws {
+        try await cardRepository.deleteCard(id: id)
         cards?.removeAll { $0.id == id }
-        preferencesByCardID[id] = nil
     }
 }
 

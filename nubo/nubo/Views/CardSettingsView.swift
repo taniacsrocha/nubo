@@ -11,18 +11,26 @@ struct CardSettingsView: View {
         viewModel.cards.first { $0.isVirtual == (selectedCardType == .virtual) }
     }
 
+    private var physicalCardCount: Int {
+        viewModel.cards.filter { !$0.isVirtual }.count
+    }
+
+    private var virtualCardCount: Int {
+        viewModel.cards.filter(\.isVirtual).count
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 18) {
                 header
 
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("Meus cartões")
-                            .font(.system(size: 28, weight: .bold))
-                            .foregroundStyle(AppColors.textPrimary)
-                        Text("\(viewModel.cards.count) cartões na sua carteira")
-                            .font(.subheadline)
+                            .font(.system(size: 25, weight: .bold))
+                            .foregroundStyle(Color(white: 0.21))
+                        Text("\(physicalCardCount) \(physicalCardCount == 1 ? "cartão físico" : "cartões físicos"), \(virtualCardCount) \(virtualCardCount == 1 ? "cartão virtual" : "cartões virtuais")")
+                            .font(.system(size: 15))
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -45,29 +53,26 @@ struct CardSettingsView: View {
                     ProgressView("Carregando cartões...")
                         .frame(maxWidth: .infinity, minHeight: 240)
                 } else if let selectedCard {
-                    Image("seus_cards_image")
-                        .resizable()
-                        .scaledToFit()
-                        .accessibilityLabel("Cartões Nubo")
+                    cardStack(for: selectedCard)
 
                     NavigationLink(destination: CardDetailsView(card: selectedCard, viewModel: viewModel)) {
                         HStack(spacing: 12) {
-                            Text("Mostrar detalhes")
+                            Text("Ver detalhes")
                             Image(systemName: "arrow.right")
                         }
-                        .font(.subheadline.weight(.medium))
+                        .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(.white)
-                        .padding(.horizontal, 24)
-                        .frame(height: 52)
+                        .padding(.horizontal, 20)
+                        .frame(height: 46)
                         .background(AppColors.primary, in: Capsule())
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.plain)
 
                     Text("Configurações do cartão")
-                        .font(.title3.weight(.medium))
-                        .foregroundStyle(AppColors.textPrimary)
-                        .padding(.top, 8)
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundStyle(Color(white: 0.21))
+                        .padding(.top, 4)
 
                     settingsPanel(for: selectedCard)
                 } else {
@@ -80,12 +85,12 @@ struct CardSettingsView: View {
                 }
             }
             .padding(.horizontal, 22)
-            .padding(.bottom, 24)
+            .padding(.bottom, 30)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
         }
         .scrollIndicators(.hidden)
-        .background(Color(red: 0.975, green: 0.975, blue: 0.98))
+        .background(.white)
         .alert(item: $activeInfoAlert) { alert in
             Alert(
                 title: Text(alert.title),
@@ -119,10 +124,10 @@ struct CardSettingsView: View {
                     selectedCardType = type
                 } label: {
                     Text(type.title)
-                        .font(.system(size: 15, weight: .medium))
+                        .font(.system(size: 15, weight: selectedCardType == type ? .medium : .regular))
                         .foregroundStyle(selectedCardType == type ? .white : Color(white: 0.25))
                         .frame(maxWidth: .infinity)
-                        .frame(height: 48)
+                        .frame(height: 44)
                         .background {
                             if selectedCardType == type {
                                 Capsule().fill(AppColors.primary)
@@ -132,8 +137,26 @@ struct CardSettingsView: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(4)
-        .background(.white, in: Capsule())
+        .padding(.top, 2)
+    }
+
+    private func cardStack(for card: WalletCard) -> some View {
+        ZStack(alignment: .top) {
+            RoundedRectangle(cornerRadius: 28)
+                .fill(Color(white: 0.47))
+                .scaleEffect(x: 0.84, y: 1)
+                .offset(y: -28)
+
+            RoundedRectangle(cornerRadius: 28)
+                .fill(Color(white: 0.57))
+                .scaleEffect(x: 0.92, y: 1)
+                .offset(y: -14)
+
+            WalletCardView(card: card)
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 28)
+        .accessibilityElement(children: .contain)
     }
 
     private func settingsPanel(for card: WalletCard) -> some View {
@@ -150,7 +173,7 @@ struct CardSettingsView: View {
                 Task { await viewModel.updatePreferences(next, for: card.id) }
             }
 
-            Divider().padding(.leading, 50)
+            Divider().padding(.leading, 48)
 
             preferenceToggle(
                 title: "Pagamentos por aproximação",
@@ -162,10 +185,10 @@ struct CardSettingsView: View {
                 Task { await viewModel.updatePreferences(next, for: card.id) }
             }
 
-            Divider().padding(.leading, 50)
+            Divider().padding(.leading, 48)
 
             preferenceToggle(
-                title: "Saques em caixas eletrônicos",
+                title: "Saque terminal eletrônico",
                 iconName: nil,
                 systemImage: "banknote",
                 isOn: preferences.atmWithdrawals
@@ -175,20 +198,20 @@ struct CardSettingsView: View {
                 Task { await viewModel.updatePreferences(next, for: card.id) }
             }
 
-            Divider().padding(.leading, 50)
+            Divider().padding(.leading, 48)
 
             Button {
                 activeInfoAlert = .pin
             } label: {
                 settingsRow(
-                    title: "Alterar senha do cartão",
+                    title: "Alterar PIN",
                     iconName: "login_key",
                     trailing: "chevron.right"
                 )
             }
             .buttonStyle(.plain)
 
-            Divider().padding(.leading, 50)
+            Divider().padding(.leading, 48)
 
             Button {
                 var next = preferences
@@ -205,8 +228,7 @@ struct CardSettingsView: View {
             }
             .buttonStyle(.plain)
         }
-        .padding(.horizontal, 12)
-        .background(.white, in: RoundedRectangle(cornerRadius: 22))
+        .padding(.horizontal, 4)
     }
 
     private func preferenceToggle(
@@ -219,9 +241,9 @@ struct CardSettingsView: View {
         Toggle(isOn: Binding(get: { isOn }, set: setValue)) {
             settingsRow(title: title, iconName: iconName, systemImage: systemImage)
         }
-        .tint(.green)
-        .frame(minHeight: 62)
-        .padding(.horizontal, 8)
+        .tint(AppColors.primary)
+        .frame(minHeight: 52)
+        .padding(.horizontal, 4)
     }
 
     private func settingsRow(
@@ -245,11 +267,11 @@ struct CardSettingsView: View {
                 }
             }
             .foregroundStyle(isDestructive ? .red : Color(white: 0.38))
-            .frame(width: 28, height: 28)
-            .frame(width: 40)
+            .frame(width: 25, height: 25)
+            .frame(width: 36)
 
             Text(title)
-                .font(.system(size: 14))
+                .font(.system(size: 15))
                 .foregroundStyle(Color(white: 0.22))
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -261,7 +283,7 @@ struct CardSettingsView: View {
                     .foregroundStyle(.gray)
             }
         }
-        .frame(minHeight: 62)
+        .frame(minHeight: 52)
         .contentShape(Rectangle())
     }
 }

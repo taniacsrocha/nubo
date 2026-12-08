@@ -9,8 +9,8 @@ struct WalletCardView: View {
                 .fill(
                     LinearGradient(
                         colors: [
-                            Color(red: 0.39, green: 0.39, blue: 0.82),
-                            Color(red: 0.58, green: 0.52, blue: 0.88)
+                            Color(red: 0.55, green: 0.17, blue: 0.96),
+                            Color(red: 0.48, green: 0.16, blue: 0.91)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -18,14 +18,7 @@ struct WalletCardView: View {
                 )
 
             CardArtworkPattern()
-                .stroke(
-                    LinearGradient(
-                        colors: [Color.cyan.opacity(0.7), .purple, Color.yellow.opacity(0.8)],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    ),
-                    style: StrokeStyle(lineWidth: 12, lineCap: .round)
-                )
+                .stroke(.white.opacity(0.28), style: StrokeStyle(lineWidth: 12, lineCap: .round))
                 .padding(.horizontal, -12)
                 .padding(.top, -24)
                 .accessibilityHidden(true)

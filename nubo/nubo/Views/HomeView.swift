@@ -5,9 +5,18 @@ struct HomeView: View {
     @State private var selectedTab: HomeTab = .home
     @State private var isShowingPurchases = false
 
+    @MainActor
     init(repository: (any WalletCardRepository)? = nil) {
-        let repository = repository ?? CardGenrWalletCardRepository()
-        _viewModel = State(initialValue: WalletViewModel(repository: repository))
+        if let repository {
+            _viewModel = State(initialValue: WalletViewModel(repository: repository))
+        } else {
+            let repositories = AppDatabase.shared.repositories
+            let persistentRepository = CardGenrWalletCardRepository(
+                cardRepository: repositories.cards,
+                sessionRepository: repositories.session
+            )
+            _viewModel = State(initialValue: WalletViewModel(repository: persistentRepository))
+        }
     }
 
     var body: some View {
