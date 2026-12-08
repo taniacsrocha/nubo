@@ -7,7 +7,7 @@ struct RegisterView: View {
     @State private var email = ""
     @State private var password = ""
     @State private var isPasswordVisible = false
-    @State private var isWelcomePresented = false
+    @State private var isHomePresented = false
 
     var body: some View {
         GeometryReader { geometry in
@@ -45,14 +45,33 @@ struct RegisterView: View {
                     .padding(.horizontal, 19 * scale)
                     .padding(.top, 14 * scale)
 
-                    Button(action: viewModel.register) {
-                        Text("Cadastre-se")
-                            .font(.system(size: 13 * scale, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 147 * scale, height: 48 * scale)
-                            .background(AppColors.primary, in: Capsule())
+                    Button {
+                        Task { @MainActor in
+                            let registered = await viewModel.register(
+                                name: name,
+                                email: email,
+                                password: password
+                            )
+                            if registered {
+                                dismiss()
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 8) {
+                            if viewModel.isRegistering {
+                                ProgressView()
+                                    .tint(.white)
+                            }
+                            Text(viewModel.isRegistering ? "Cadastrando..." : "Cadastre-se")
+                                .font(.system(size: 13 * scale, weight: .semibold))
+                        }
+                        .foregroundStyle(.white)
+                        .frame(width: 180 * scale, height: 48 * scale)
+                        .background(AppColors.primary, in: Capsule())
                     }
                     .buttonStyle(.plain)
+                    .disabled(viewModel.isRegistering)
+                    .opacity(viewModel.isRegistering ? 0.7 : 1)
                     .padding(.top, 28 * scale)
 
                     HStack(spacing: 2 * scale) {
@@ -73,17 +92,17 @@ struct RegisterView: View {
                             isLoading: viewModel.isSigningInWithGoogle
                         ) {
                             Task { @MainActor in
-                                isWelcomePresented = await viewModel.loginWith(provider: "Google")
+                                isHomePresented = await viewModel.loginWith(provider: "Google")
                             }
                         }
 
                         LoginProviderButton(provider: "Apple", scale: scale) {
                             Task { @MainActor in
-                                isWelcomePresented = await viewModel.loginWith(provider: "Apple")
+                                isHomePresented = await viewModel.loginWith(provider: "Apple")
                             }
                         }
                     }
-                    .disabled(viewModel.isSigningInWithGoogle)
+                    .disabled(viewModel.isSigningInWithGoogle || viewModel.isRegistering)
                     .padding(.horizontal, 19 * scale)
                     .padding(.top, 37 * scale)
                     .padding(.bottom, 40 * scale)
@@ -100,8 +119,8 @@ struct RegisterView: View {
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden()
         .statusBarHidden()
-        .navigationDestination(isPresented: $isWelcomePresented) {
-            WelcomeView()
+        .navigationDestination(isPresented: $isHomePresented) {
+            HomeView()
         }
         .alert("Nubo", isPresented: $viewModel.isAlertPresented) {
             Button("OK", role: .cancel) { }

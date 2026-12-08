@@ -1,4 +1,4 @@
 struct LoginCredentials {
-    var username = ""
+    var email = ""
     var password = ""
 }

@@ -28,9 +28,9 @@ struct LoginView: View {
 
                             VStack(spacing: 15 * scale) {
                                 LoginViewInputField(
-                                    title: "Nome",
+                                    title: "Email",
                                     icon: "login_profile",
-                                    text: $viewModel.credentials.username,
+                                    text: $viewModel.credentials.email,
                                     isPassword: false,
                                     isPasswordVisible: $viewModel.isPasswordVisible,
                                     scale: scale
@@ -48,14 +48,26 @@ struct LoginView: View {
                             .padding(.top, 33 * scale)
                             .padding(.horizontal, 24 * scale)
 
-                            Button(action: viewModel.login) {
-                                Text("Login")
+                            Button {
+                                Task { @MainActor in
+                                    isWelcomePresented = await viewModel.login()
+                                }
+                            } label: {
+                                HStack(spacing: 8) {
+                                    if viewModel.isLoggingIn {
+                                        ProgressView()
+                                            .tint(.white)
+                                    }
+                                    Text(viewModel.isLoggingIn ? "Entrando..." : "Login")
+                                }
                                     .font(.system(size: 13 * scale, weight: .semibold))
                                     .foregroundStyle(.white)
-                                    .frame(width: 148 * scale, height: 50 * scale)
+                                    .frame(width: 170 * scale, height: 50 * scale)
                                     .background(AppColors.primary, in: Capsule())
                             }
                             .buttonStyle(.plain)
+                            .disabled(viewModel.isLoggingIn || viewModel.isRegistering)
+                            .opacity(viewModel.isLoggingIn ? 0.7 : 1)
                             .padding(.top, 30 * scale)
 
                             HStack(spacing: 2 * scale) {
@@ -91,7 +103,7 @@ struct LoginView: View {
                                     }
                                 }
                             }
-                            .disabled(viewModel.isSigningInWithGoogle)
+                            .disabled(viewModel.isSigningInWithGoogle || viewModel.isLoggingIn || viewModel.isRegistering)
                             .padding(.horizontal, 22 * scale)
                             .padding(.top, 34 * scale)
                             .padding(.bottom, 40 * scale)
@@ -178,7 +190,8 @@ private struct LoginViewInputField: View {
             }
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
-            .textContentType(isPassword ? .password : .username)
+            .keyboardType(isPassword ? .default : .emailAddress)
+            .textContentType(isPassword ? .password : .emailAddress)
             .font(.system(size: 12 * scale))
             .foregroundStyle(Color(white: 0.35))
             .tint(AppColors.primary)

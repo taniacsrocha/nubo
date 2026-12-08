@@ -14,15 +14,42 @@ final class LoginViewModel {
     var alertMessage = ""
     private(set) var isSigningInWithGoogle = false
     private(set) var googleSignInStatus = ""
+    private(set) var isRegistering = false
+    private(set) var isLoggingIn = false
 
-    func login() {
-        guard !credentials.username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              !credentials.password.isEmpty else {
-            presentAlert("Enter your username and password to continue.")
-            return
+    func login() async -> Bool {
+        guard !isLoggingIn else { return false }
+
+        let email = credentials.email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !email.isEmpty else {
+            presentAlert("Informe seu email para continuar.")
+            return false
+        }
+        guard !credentials.password.isEmpty else {
+            presentAlert("Informe sua senha para continuar.")
+            return false
+        }
+        guard FirebaseApp.app() != nil else {
+            presentAlert("O Firebase não está configurado neste app.")
+            return false
         }
 
-        presentAlert("Authentication is not configured yet.")
+        isLoggingIn = true
+        defer { isLoggingIn = false }
+
+        do {
+            let result = try await Auth.auth().signIn(withEmail: email, password: credentials.password)
+            try await AppDatabase.shared.repositories.session.signIn(UserProfile(
+                id: result.user.uid,
+                name: result.user.displayName ?? email,
+                email: result.user.email ?? email,
+                provider: .email
+            ))
+            return true
+        } catch {
+            presentAlert(authenticationErrorMessage(for: error))
+            return false
+        }
     }
 
     func loginWith(provider: String) async -> Bool {
@@ -107,8 +134,73 @@ final class LoginViewModel {
         }
     }
 
-    func register() {
-        presentAlert("Account registration is not configured yet.")
+    func register(name: String, email: String, password: String) async -> Bool {
+        guard !isRegistering else { return false }
+
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedName.isEmpty else {
+            presentAlert("Informe seu nome para continuar.")
+            return false
+        }
+        guard !trimmedEmail.isEmpty else {
+            presentAlert("Informe seu email para continuar.")
+            return false
+        }
+        guard password.count >= 6 else {
+            presentAlert("A senha deve ter pelo menos 6 caracteres.")
+            return false
+        }
+        guard FirebaseApp.app() != nil else {
+            presentAlert("O Firebase não está configurado neste app.")
+            return false
+        }
+
+        isRegistering = true
+        defer { isRegistering = false }
+
+        do {
+            let result = try await Auth.auth().createUser(withEmail: trimmedEmail, password: password)
+            let profileChange = result.user.createProfileChangeRequest()
+            profileChange.displayName = trimmedName
+            try await profileChange.commitChanges()
+
+            try await AppDatabase.shared.repositories.session.signIn(UserProfile(
+                id: result.user.uid,
+                name: trimmedName,
+                email: result.user.email ?? trimmedEmail,
+                provider: .email
+            ))
+            return true
+        } catch {
+            presentAlert(authenticationErrorMessage(for: error))
+            return false
+        }
+    }
+
+    private func authenticationErrorMessage(for error: Error) -> String {
+        let nsError = error as NSError
+        guard nsError.domain == AuthErrorDomain,
+              let code = AuthErrorCode(rawValue: nsError.code) else {
+            return "Não foi possível autenticar: \(error.localizedDescription)"
+        }
+
+        return switch code {
+        case .emailAlreadyInUse:
+            "Este email já está cadastrado. Faça login ou use outro email."
+        case .invalidEmail:
+            "O email informado é inválido."
+        case .weakPassword:
+            "A senha é muito fraca. Use pelo menos 6 caracteres."
+        case .operationNotAllowed:
+            "O provedor Email/senha está desativado no Firebase. Ative-o em Authentication > Sign-in method."
+        case .invalidCredential, .wrongPassword, .userNotFound:
+            "Email ou senha incorretos."
+        case .userDisabled:
+            "Esta conta está desativada no Firebase."
+        default:
+            "Não foi possível autenticar: \(error.localizedDescription)"
+        }
     }
 
     private func presentAlert(_ message: String) {

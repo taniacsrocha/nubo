@@ -66,7 +66,6 @@ actor MockWalletCardRepository: WalletCardRepository {
 actor CardGenrWalletCardRepository: WalletCardRepository {
     private let cardRepository: SwiftDataWalletCardRepository
     private let sessionRepository: SwiftDataSessionRepository
-    private var cards: [WalletCard]?
 
     init(
         cardRepository: SwiftDataWalletCardRepository,
@@ -77,13 +76,8 @@ actor CardGenrWalletCardRepository: WalletCardRepository {
     }
 
     func fetchCards() async throws -> [WalletCard] {
-        if let cards {
-            return cards
-        }
-
         let storedCards = try await cardRepository.fetchCards()
         if !storedCards.isEmpty {
-            cards = storedCards
             return storedCards
         }
 
@@ -104,9 +98,7 @@ actor CardGenrWalletCardRepository: WalletCardRepository {
             _ = try await cardRepository.addCard(draft)
         }
 
-        let persistedCards = try await cardRepository.fetchCards()
-        cards = persistedCards
-        return persistedCards
+        return try await cardRepository.fetchCards()
     }
 
     func fetchPreferences(for cardID: String) async throws -> CardPreferences {
@@ -119,7 +111,6 @@ actor CardGenrWalletCardRepository: WalletCardRepository {
 
     func deleteCard(id: String) async throws {
         try await cardRepository.deleteCard(id: id)
-        cards?.removeAll { $0.id == id }
     }
 }
 

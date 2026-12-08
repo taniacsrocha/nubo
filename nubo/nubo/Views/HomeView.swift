@@ -49,6 +49,11 @@ struct HomeView: View {
                 await viewModel.loadCards()
             }
         }
+        .onChange(of: selectedTab) { _, tab in
+            if tab == .cards {
+                Task { await viewModel.loadCards() }
+            }
+        }
         .alert(
             "Nubo",
             isPresented: Binding(
