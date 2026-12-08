@@ -75,6 +75,7 @@ private enum HomeTab {
 
 private struct HomeTabBar: View {
     @Binding var selection: HomeTab
+    private let iconSize: CGFloat = 24
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -93,7 +94,7 @@ private struct HomeTabBar: View {
                     .resizable()
                     .renderingMode(.template)
                     .scaledToFit()
-                    .frame(width: 24, height: 24)
+                    .frame(width: iconSize, height: iconSize)
                     .foregroundStyle(.white)
                     .accessibilityHidden(true)
                     .frame(maxWidth: .infinity)
@@ -110,7 +111,7 @@ private struct HomeTabBar: View {
                     .resizable()
                     .renderingMode(.template)
                     .scaledToFit()
-                    .frame(width: 24, height: 24)
+                    .frame(width: iconSize, height: iconSize)
                     .foregroundStyle(.white)
                     .frame(width: 52, height: 52)
                     .background(AppColors.primary, in: Circle())
@@ -132,7 +133,12 @@ private struct HomeTabBar: View {
                 .resizable()
                 .renderingMode(.template)
                 .scaledToFit()
-                .frame(width: 24, height: 24)
+                // Normalize transparent asset margins against the central card icon.
+                .frame(
+                    width: iconSize * (image == "wallet-2" ? 28.0 / 24.0 : 28.0 / 26.0),
+                    height: iconSize * (image == "wallet-2" ? 28.0 / 24.0 : 28.0 / 26.0)
+                )
+                .frame(width: iconSize, height: iconSize)
                 .foregroundStyle(.white)
                 .contentShape(Rectangle())
         }
@@ -147,12 +153,13 @@ private struct HomeTabBar: View {
             Capsule().frame(width: 3, height: 9)
         }
         .foregroundStyle(.white)
-        .frame(width: 24, height: 24)
+        .frame(width: iconSize, height: iconSize)
         .overlay {
             RoundedRectangle(cornerRadius: 7)
                 .stroke(.white, lineWidth: 1.8)
                 .frame(width: 20, height: 22)
         }
+        .scaleEffect(iconSize / 22)
         .accessibilityHidden(true)
     }
 }
@@ -180,15 +187,9 @@ private struct HomeDashboardView: View {
     let viewModel: WalletViewModel
     let onShowCards: () -> Void
     let onShowPurchases: () -> Void
-    @State private var selectedCardIndex = 0
-
-    private var selectedCard: WalletCard? {
-        guard viewModel.cards.indices.contains(selectedCardIndex) else { return nil }
-        return viewModel.cards[selectedCardIndex]
-    }
 
     private var selectedSnapshot: HomeCardSnapshot {
-        HomeCardSnapshot.samples[selectedCardIndex % HomeCardSnapshot.samples.count]
+        HomeCardSnapshot.samples[viewModel.selectedCardIndex % HomeCardSnapshot.samples.count]
     }
 
     var body: some View {
@@ -205,7 +206,7 @@ private struct HomeDashboardView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 9)
 
-                balanceCard
+                carouselSection
 
                 transactionsSection
             }
@@ -221,7 +222,31 @@ private struct HomeDashboardView: View {
         }
     }
 
-    private var balanceCard: some View {
+    private var carouselSection: some View {
+        VStack(spacing: 10) {
+            if viewModel.cards.isEmpty {
+                balanceCard(card: nil, snapshot: selectedSnapshot)
+            } else {
+                WalletCardCarousel(
+                    cardCount: viewModel.cards.count,
+                    selectedIndex: Binding(
+                        get: { viewModel.selectedCardIndex },
+                        set: { viewModel.selectedCardIndex = $0 }
+                    )
+                ) { index in
+                    balanceCard(
+                        card: viewModel.cards[index],
+                        snapshot: HomeCardSnapshot.samples[index % HomeCardSnapshot.samples.count]
+                    )
+                }
+                // A new collection invalidates any in-flight transition, even after reordering.
+                .id(viewModel.cards.map(\.id))
+            }
+
+        }
+    }
+
+    private func balanceCard(card: WalletCard?, snapshot: HomeCardSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Image("login_profile")
@@ -237,58 +262,30 @@ private struct HomeDashboardView: View {
                     Text("Good afternoon")
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.68))
-                    Text(selectedCard?.name ?? "Ítalo Rocha")
+                    Text(card?.name ?? (viewModel.isLoading ? "Carregando cartões…" : "Nenhum cartão cadastrado"))
                         .font(.headline.weight(.bold))
                         .foregroundStyle(.white)
-                    if let selectedCard {
-                        Text("\(selectedCard.displayBrand) •••• \(selectedCard.lastFourDigits)")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.78))
-                    }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    Text(card.map { "\($0.displayBrand) •••• \($0.lastFourDigits)" } ?? " ")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.78))
+                        .lineLimit(1)
+                        .accessibilityHidden(card == nil)
                 }
                 Spacer()
-                VStack(spacing: 2) {
-                    Button {
-                        moveSelectedCard(by: -1)
-                    } label: {
-                        Image("home_arrow_top")
-                            .resizable()
-                            .renderingMode(.template)
-                            .scaledToFit()
-                            .frame(width: 13, height: 10)
-                            .frame(width: 38, height: 22)
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityLabel("Cartão anterior")
 
-                    Button {
-                        moveSelectedCard(by: 1)
-                    } label: {
-                        Image("home_arrow_bottom")
-                            .resizable()
-                            .renderingMode(.template)
-                            .scaledToFit()
-                            .frame(width: 13, height: 10)
-                            .frame(width: 38, height: 22)
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityLabel("Próximo cartão")
-                }
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 38, height: 46)
-                .background(.white.opacity(0.2), in: Capsule())
-                .disabled(viewModel.cards.count < 2)
-                .opacity(viewModel.cards.count < 2 ? 0.55 : 1)
             }
             .padding(.bottom, 50)
+            .allowsHitTesting(false)
 
             Text("Saldo disponível")
+                .allowsHitTesting(false)
                 .font(.system(size: 15))
                 .foregroundStyle(.white.opacity(0.8))
 
             HStack(alignment: .bottom) {
-                Text(selectedSnapshot.balance)
+                Text(snapshot.balance)
                     .font(.system(size: 31, weight: .bold, design: .rounded))
                 Spacer()
                 Text("+14.35%")
@@ -297,6 +294,7 @@ private struct HomeDashboardView: View {
             }
             .padding(.top, 8)
             .foregroundStyle(.white)
+            .allowsHitTesting(false)
 
             HStack(spacing: 0) {
                 quickAction("Transferências", image: "transferencias")
@@ -313,6 +311,7 @@ private struct HomeDashboardView: View {
             GeometryReader { geometry in
                 ZStack(alignment: .topLeading) {
                     AppColors.primary
+                        .contentShape(Rectangle())
                     Image("grafico_home")
                         .resizable()
                         .scaledToFit()
@@ -322,30 +321,22 @@ private struct HomeDashboardView: View {
                         )
                         .opacity(0.55)
                         .offset(x: geometry.size.width * 0.31, y: -4)
+                        .allowsHitTesting(false)
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 29))
             }
         }
     }
 
-    private func moveSelectedCard(by offset: Int) {
-        let cardCount = viewModel.cards.count
-        guard cardCount > 1 else { return }
-        selectedCardIndex = (selectedCardIndex + offset + cardCount) % cardCount
-    }
-
-    @ViewBuilder
     private func quickAction(_ title: String, image: String, onTap: (() -> Void)? = nil) -> some View {
-        if let onTap {
-            Button(action: onTap) {
-                quickActionContent(title, image: image)
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.plain)
-        } else {
+        Button {
+            onTap?()
+        } label: {
             quickActionContent(title, image: image)
                 .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
     }
 
     private func quickActionContent(_ title: String, image: String) -> some View {
@@ -377,7 +368,9 @@ private struct HomeDashboardView: View {
                     .font(.headline)
                     .foregroundStyle(AppColors.textPrimary)
                 Spacer()
-                Button(action: onShowPurchases) {
+                Button {
+                    onShowPurchases()
+                } label: {
                     Text("Ver tudo")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -404,23 +397,16 @@ private struct HomeCardSnapshot {
     let balance: String
     let transactions: [HomeTransaction]
 
+    private static let homeTransactions = [
+        HomeTransaction(merchant: "Steam", detail: "Games", amount: "– R$500", image: "home_steam"),
+        HomeTransaction(merchant: "Balenciaga", detail: "Entertainment", amount: "– R$4100", image: "home_balenciaga"),
+        HomeTransaction(merchant: "Playstation", detail: "Games", amount: "– R$1300", image: "purchase_playstation"),
+        HomeTransaction(merchant: "Adidas", detail: "Ecommerce", amount: "– R$1230", image: "home_adidas")
+    ]
+
     static let samples = [
-        HomeCardSnapshot(
-            balance: "R$ 8.640,00",
-            transactions: [
-                HomeTransaction(merchant: "Netflix", detail: "Month subscription", amount: "R$ 12,00", image: "netflix"),
-                HomeTransaction(merchant: "Paypal", detail: "Tax", amount: "R$ 10,00", image: "paypal_logo"),
-                HomeTransaction(merchant: "Paylater", detail: "Buy item", amount: "R$ 2,00", image: "paylater")
-            ]
-        ),
-        HomeCardSnapshot(
-            balance: "R$ 3.275,50",
-            transactions: [
-                HomeTransaction(merchant: "Netflix", detail: "Month subscription", amount: "R$ 39,90", image: "netflix"),
-                HomeTransaction(merchant: "Paypal", detail: "Tax", amount: "R$ 24,50", image: "paypal_logo"),
-                HomeTransaction(merchant: "Paylater", detail: "Buy item", amount: "R$ 7,99", image: "paylater")
-            ]
-        )
+        HomeCardSnapshot(balance: "R$ 8.640,00", transactions: homeTransactions),
+        HomeCardSnapshot(balance: "R$ 3.275,50", transactions: homeTransactions)
     ]
 }
 
@@ -441,11 +427,9 @@ private struct TransactionRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(image)
-                .resizable()
-                .scaledToFit()
+            transactionLogo
                 .frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(merchant)
                     .font(.subheadline.weight(.semibold))
@@ -461,10 +445,16 @@ private struct TransactionRow: View {
         }
         .padding(.vertical, 4)
     }
+    private var transactionLogo: some View {
+        Image(image)
+            .resizable()
+            .scaledToFit()
+            .clipShape(RoundedRectangle(cornerRadius: image == "home_adidas" ? 22 : 0))
+    }
 }
 
 #Preview {
     NavigationStack {
-        HomeView()
+        HomeView(repository: MockWalletCardRepository())
     }
 }
