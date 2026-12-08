@@ -397,23 +397,16 @@ private struct HomeCardSnapshot {
     let balance: String
     let transactions: [HomeTransaction]
 
+    private static let homeTransactions = [
+        HomeTransaction(merchant: "Steam", detail: "Games", amount: "– R$500", image: "home_steam"),
+        HomeTransaction(merchant: "Balenciaga", detail: "Entertainment", amount: "– R$4100", image: "home_balenciaga"),
+        HomeTransaction(merchant: "Playstation", detail: "Games", amount: "– R$1300", image: "purchase_playstation"),
+        HomeTransaction(merchant: "Adidas", detail: "Ecommerce", amount: "– R$1230", image: "home_adidas")
+    ]
+
     static let samples = [
-        HomeCardSnapshot(
-            balance: "R$ 8.640,00",
-            transactions: [
-                HomeTransaction(merchant: "Netflix", detail: "Month subscription", amount: "R$ 12,00", image: "netflix"),
-                HomeTransaction(merchant: "Paypal", detail: "Tax", amount: "R$ 10,00", image: "paypal_logo"),
-                HomeTransaction(merchant: "Paylater", detail: "Buy item", amount: "R$ 2,00", image: "paylater")
-            ]
-        ),
-        HomeCardSnapshot(
-            balance: "R$ 3.275,50",
-            transactions: [
-                HomeTransaction(merchant: "Netflix", detail: "Month subscription", amount: "R$ 39,90", image: "netflix"),
-                HomeTransaction(merchant: "Paypal", detail: "Tax", amount: "R$ 24,50", image: "paypal_logo"),
-                HomeTransaction(merchant: "Paylater", detail: "Buy item", amount: "R$ 7,99", image: "paylater")
-            ]
-        )
+        HomeCardSnapshot(balance: "R$ 8.640,00", transactions: homeTransactions),
+        HomeCardSnapshot(balance: "R$ 3.275,50", transactions: homeTransactions)
     ]
 }
 
@@ -434,11 +427,9 @@ private struct TransactionRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(image)
-                .resizable()
-                .scaledToFit()
+            transactionLogo
                 .frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(merchant)
                     .font(.subheadline.weight(.semibold))
@@ -453,6 +444,12 @@ private struct TransactionRow: View {
                 .foregroundStyle(.black)
         }
         .padding(.vertical, 4)
+    }
+    private var transactionLogo: some View {
+        Image(image)
+            .resizable()
+            .scaledToFit()
+            .clipShape(RoundedRectangle(cornerRadius: image == "home_adidas" ? 22 : 0))
     }
 }
 
