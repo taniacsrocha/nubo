@@ -57,16 +57,16 @@ private struct Purchase: Identifiable {
 
     // Display data from the supplied design, until purchase history is available.
     static let samples: [Purchase] = [
-        Purchase(id: "netflix", merchant: "Netflix", category: "Entertainment", amount: "– R$90", image: "netflix", initials: "N", color: .black),
+        Purchase(id: "netflix", merchant: "Netflix", category: "Entertainment", amount: "– R$90", image: "purchase_netflix", initials: "N", color: .black),
         Purchase(id: "amazon", merchant: "Amazon", category: "Ecommerce", amount: "– R$100", image: "purchase_amazon", initials: "a", color: .black),
-        Purchase(id: "steam", merchant: "Steam", category: "Games", amount: "– R$500", image: nil, initials: "S", color: Color(red: 0.10, green: 0.25, blue: 0.35)),
+        Purchase(id: "steam", merchant: "Steam", category: "Games", amount: "– R$500", image: "home_steam", initials: "S", color: Color(red: 0.10, green: 0.25, blue: 0.35)),
         Purchase(id: "apple-pay", merchant: "Apple pay", category: "Entertainment", amount: "– R$100", image: "purchase_apple_pay", initials: "", color: .black),
         Purchase(id: "new-balance", merchant: "New balance", category: "Ecommerce", amount: "– R$2200", image: "purchase_new_balance", initials: "", color: .black),
         Purchase(id: "walmart", merchant: "Walmart", category: "Supermercado", amount: "– R$340", image: nil, initials: "W", color: .blue),
-        Purchase(id: "centauro", merchant: "Centauro", category: "Ecommerce", amount: "– R$1540", image: nil, initials: "C", color: .red),
+        Purchase(id: "centauro", merchant: "Centauro", category: "Ecommerce", amount: "– R$1540", image: "purchase_centauro", initials: "C", color: .red),
         Purchase(id: "mobly", merchant: "Mobly", category: "Ecommerce", amount: "– R$4100", image: "purchase_mobly", initials: "", color: .clear),
         Purchase(id: "latam", merchant: "Latam airlines", category: "Passagens aereas", amount: "– R$5440", image: "purchase_latam", initials: "", color: .clear),
-        Purchase(id: "adidas", merchant: "Adidas", category: "Ecommerce", amount: "– R$1230", image: nil, initials: "A", color: .black),
+        Purchase(id: "adidas", merchant: "Adidas", category: "Ecommerce", amount: "– R$1230", image: "home_adidas", initials: "A", color: .black),
         Purchase(id: "playstation", merchant: "Playstation", category: "Games", amount: "– R$1300", image: "purchase_playstation", initials: "", color: .clear)
     ]
 }
@@ -100,12 +100,19 @@ private struct PurchaseRow: View {
         .accessibilityElement(children: .combine)
     }
 
+    private var circularLogo: Bool {
+        ["netflix", "steam", "adidas", "centauro"].contains(purchase.id)
+    }
+
     private var logo: some View {
         ZStack {
             if let image = purchase.image {
                 Image(image)
                     .resizable()
                     .scaledToFit()
+                    .frame(width: 44, height: 44)
+                    .background(purchase.id == "netflix" ? Color.black : Color.clear)
+                    .clipShape(RoundedRectangle(cornerRadius: circularLogo ? 22 : 0))
             } else {
                 Circle().fill(purchase.color)
                 Text(purchase.initials)
