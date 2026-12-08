@@ -118,7 +118,22 @@ actor CardGenrWalletCardRepository: WalletCardRepository {
 @Observable
 final class WalletViewModel {
     private let repository: any WalletCardRepository
-    private(set) var cards: [WalletCard] = []
+    private(set) var cards: [WalletCard] = [] {
+        didSet {
+            if !cards.contains(where: { $0.id == selectedCardID }) {
+                selectedCardID = cards.first?.id
+            }
+        }
+    }
+    private(set) var selectedCardID: String?
+
+    var selectedCardIndex: Int {
+        get { cards.firstIndex(where: { $0.id == selectedCardID }) ?? 0 }
+        set {
+            guard cards.indices.contains(newValue) else { return }
+            selectedCardID = cards[newValue].id
+        }
+    }
     private(set) var preferencesByCardID: [String: CardPreferences] = [:]
     private(set) var isLoading = false
     private(set) var hasLoaded = false
