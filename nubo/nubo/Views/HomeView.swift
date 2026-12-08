@@ -75,6 +75,7 @@ private enum HomeTab {
 
 private struct HomeTabBar: View {
     @Binding var selection: HomeTab
+    private let iconSize: CGFloat = 24
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -93,7 +94,7 @@ private struct HomeTabBar: View {
                     .resizable()
                     .renderingMode(.template)
                     .scaledToFit()
-                    .frame(width: 24, height: 24)
+                    .frame(width: iconSize, height: iconSize)
                     .foregroundStyle(.white)
                     .accessibilityHidden(true)
                     .frame(maxWidth: .infinity)
@@ -110,7 +111,7 @@ private struct HomeTabBar: View {
                     .resizable()
                     .renderingMode(.template)
                     .scaledToFit()
-                    .frame(width: 24, height: 24)
+                    .frame(width: iconSize, height: iconSize)
                     .foregroundStyle(.white)
                     .frame(width: 52, height: 52)
                     .background(AppColors.primary, in: Circle())
@@ -132,7 +133,12 @@ private struct HomeTabBar: View {
                 .resizable()
                 .renderingMode(.template)
                 .scaledToFit()
-                .frame(width: 24, height: 24)
+                // Normalize transparent asset margins against the central card icon.
+                .frame(
+                    width: iconSize * (image == "wallet-2" ? 28.0 / 24.0 : 28.0 / 26.0),
+                    height: iconSize * (image == "wallet-2" ? 28.0 / 24.0 : 28.0 / 26.0)
+                )
+                .frame(width: iconSize, height: iconSize)
                 .foregroundStyle(.white)
                 .contentShape(Rectangle())
         }
@@ -147,12 +153,13 @@ private struct HomeTabBar: View {
             Capsule().frame(width: 3, height: 9)
         }
         .foregroundStyle(.white)
-        .frame(width: 24, height: 24)
+        .frame(width: iconSize, height: iconSize)
         .overlay {
             RoundedRectangle(cornerRadius: 7)
                 .stroke(.white, lineWidth: 1.8)
                 .frame(width: 20, height: 22)
         }
+        .scaleEffect(iconSize / 22)
         .accessibilityHidden(true)
     }
 }
