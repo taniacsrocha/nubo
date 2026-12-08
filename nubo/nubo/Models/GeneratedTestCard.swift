@@ -1,7 +1,7 @@
 import Foundation
 
 enum CardBrand: String, CaseIterable, Identifiable, Sendable {
-    static let defaultSearchBrands: [CardBrand] = [.mastercard, .visa, .amex]
+    nonisolated static let defaultSearchBrands: [CardBrand] = [.visa, .mastercard]
 
     case visa
     case mastercard
@@ -30,6 +30,8 @@ struct GeneratedTestCard: Decodable, Identifiable, Sendable {
     let number: String
     let type: String
     let expiry: String
+    let expiryMonth: String?
+    let expiryYear: String?
     let cvv: String
     let name: String?
     let address: String?
