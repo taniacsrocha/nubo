@@ -80,6 +80,7 @@ nonisolated struct WalletTransaction: Identifiable, Hashable, Sendable {
     let direction: TransactionDirection
     let category: String
     let iconName: String?
+    let logoDomain: String?
     let date: Date
     let cardID: String?
 }
@@ -91,6 +92,7 @@ nonisolated struct NewTransaction: Sendable {
     var direction: TransactionDirection
     var category: String = "Geral"
     var iconName: String? = nil
+    var logoDomain: String? = nil
     var date: Date = .now
     var cardID: String? = nil
 }
