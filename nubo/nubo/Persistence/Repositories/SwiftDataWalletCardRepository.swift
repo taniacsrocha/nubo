@@ -8,7 +8,7 @@ import SwiftData
 
 // Cumpre o contrato WalletCardRepository que as telas já usam (nada mudou nele) e acrescenta addCard.
 @MainActor
-final class SwiftDataWalletCardRepository: WalletCardRepository, WalletCardManaging {
+final class SwiftDataWalletCardRepository: WalletCardRepository, WalletCardManaging, WalletCardLimitManaging {
     private let db: AppDatabase
 
     init(database: AppDatabase) {
@@ -24,7 +24,7 @@ final class SwiftDataWalletCardRepository: WalletCardRepository, WalletCardManag
         let entities = try db.context.fetch(descriptor)
         var didAssignLimits = false
         for entity in entities where entity.creditLimitCents == nil {
-            entity.creditLimitCents = CardCreditLimit.randomCents()
+            entity.creditLimitCents = CardCreditLimit.maximumCents
             didAssignLimits = true
         }
         if didAssignLimits {
@@ -59,6 +59,30 @@ final class SwiftDataWalletCardRepository: WalletCardRepository, WalletCardManag
 
         card.status = preferences.isBlocked ? "Bloqueado" : "Ativo"
         try db.save()
+    }
+
+    func updateCreditLimit(_ cents: Int, for cardID: String) async throws -> WalletCard {
+        let userID = try db.activeUserID()
+        guard let card = try db.card(id: cardID, userID: userID) else {
+            throw WalletDatabaseError.notFound("o cartão")
+        }
+        let descriptor = FetchDescriptor<TransactionEntity>(
+            predicate: #Predicate { $0.userID == userID && $0.cardID == cardID }
+        )
+        let usedCents = try db.context.fetch(descriptor)
+            .filter { $0.direction == .expense }
+            .reduce(0) { $0 + $1.amountCents }
+        let limit = try CardCreditLimit.validated(cents, usedCents: usedCents)
+        let cvv = try db.withSecrets { try db.secrets.cvv(forCardID: cardID) } ?? ""
+        let previous = card.creditLimitCents
+        card.creditLimitCents = limit
+        do {
+            try db.save()
+        } catch {
+            card.creditLimitCents = previous
+            throw error
+        }
+        return card.walletCard(cvv: cvv)
     }
 
     func deleteCard(id: String) async throws {
@@ -97,7 +121,7 @@ final class SwiftDataWalletCardRepository: WalletCardRepository, WalletCardManag
             bank: draft.bank,
             expiryMonth: draft.expiryMonth,
             expiryYear: draft.expiryYear,
-            creditLimitCents: CardCreditLimit.randomCents(),
+            creditLimitCents: CardCreditLimit.maximumCents,
             isVirtual: draft.isVirtual,
             address: draft.address,
             city: draft.city,

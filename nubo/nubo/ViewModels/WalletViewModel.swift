@@ -8,7 +8,7 @@ protocol WalletCardRepository: Sendable {
     func deleteCard(id: String) async throws
 }
 
-actor MockWalletCardRepository: WalletCardRepository {
+actor MockWalletCardRepository: WalletCardRepository, WalletCardLimitManaging {
     private var preferencesByCardID: [String: CardPreferences] = [:]
     private var cards = [
         WalletCard(
@@ -20,7 +20,7 @@ actor MockWalletCardRepository: WalletCardRepository {
             name: "Ítalo Rocha",
             bank: "Nubo Bank",
             status: "Ativo",
-            creditLimitCents: CardCreditLimit.randomCents(),
+            creditLimitCents: CardCreditLimit.maximumCents,
             isVirtual: false,
             address: "Rua da Colina",
             city: "Cabo Branco",
@@ -37,7 +37,7 @@ actor MockWalletCardRepository: WalletCardRepository {
             name: "Ítalo Rocha",
             bank: "Nubo Bank",
             status: "Ativo",
-            creditLimitCents: CardCreditLimit.randomCents(),
+            creditLimitCents: CardCreditLimit.maximumCents,
             isVirtual: true,
             address: "Rua da Colina",
             city: "Cabo Branco",
@@ -59,13 +59,21 @@ actor MockWalletCardRepository: WalletCardRepository {
         preferencesByCardID[cardID] = preferences
     }
 
+    func updateCreditLimit(_ cents: Int, for cardID: String) async throws -> WalletCard {
+        guard let index = cards.firstIndex(where: { $0.id == cardID }) else {
+            throw WalletDatabaseError.notFound("o cartão")
+        }
+        cards[index].creditLimitCents = try CardCreditLimit.validated(cents, usedCents: 0)
+        return cards[index]
+    }
+
     func deleteCard(id: String) async throws {
         cards.removeAll { $0.id == id }
         preferencesByCardID[id] = nil
     }
 }
 
-actor CardGenrWalletCardRepository: WalletCardRepository, WalletCardManaging {
+actor CardGenrWalletCardRepository: WalletCardRepository, WalletCardManaging, WalletCardLimitManaging {
     private let cardRepository: SwiftDataWalletCardRepository
     private let sessionRepository: SwiftDataSessionRepository
 
@@ -105,6 +113,10 @@ actor CardGenrWalletCardRepository: WalletCardRepository, WalletCardManaging {
 
     func addCard(_ draft: NewWalletCard) async throws -> WalletCard {
         try await cardRepository.addCard(draft)
+    }
+
+    func updateCreditLimit(_ cents: Int, for cardID: String) async throws -> WalletCard {
+        try await cardRepository.updateCreditLimit(cents, for: cardID)
     }
 
     func fetchPreferences(for cardID: String) async throws -> CardPreferences {
@@ -197,6 +209,30 @@ final class WalletViewModel {
     func transactions(for cardID: String?) -> [WalletTransaction] {
         guard let cardID else { return [] }
         return transactionsByCardID[cardID] ?? []
+    }
+
+    func usedCreditCents(for cardID: String) -> Int {
+        transactions(for: cardID)
+            .filter { $0.direction == .expense }
+            .reduce(0) { $0 + Money.cents(from: $1.amount) }
+    }
+
+    func updateCreditLimit(_ cents: Int, for cardID: String) async -> Bool {
+        guard let manager = (repository as? any WalletCardLimitManaging)
+            ?? (cardManagingRepository as? any WalletCardLimitManaging) else {
+            errorMessage = "O ajuste de limite não está configurado."
+            return false
+        }
+        do {
+            let validated = try CardCreditLimit.validated(cents, usedCents: usedCreditCents(for: cardID))
+            let updated = try await manager.updateCreditLimit(validated, for: cardID)
+            guard let index = cards.firstIndex(where: { $0.id == cardID }) else { return false }
+            cards[index] = updated
+            return true
+        } catch {
+            errorMessage = "Não foi possível salvar o limite: \(error.localizedDescription)"
+            return false
+        }
     }
 
     func addCard(_ draft: NewWalletCard) async -> WalletCard? {

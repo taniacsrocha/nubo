@@ -51,3 +51,7 @@ protocol CardRequestRepository: Sendable {
     func openRequest() async throws -> PhysicalCardRequest?
     func updateStatus(id: String, status: CardRequestStatus) async throws -> PhysicalCardRequest
 }
+
+protocol WalletCardLimitManaging: Sendable {
+    func updateCreditLimit(_ cents: Int, for cardID: String) async throws -> WalletCard
+}

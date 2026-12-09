@@ -29,7 +29,17 @@ nonisolated enum Money {
 }
 
 nonisolated enum CardCreditLimit {
-    static func randomCents() -> Int {
-        Int.random(in: 1_500...10_000) * 100
+    static let maximumCents = 5_000_000
+    static let minimumCents = 100
+
+    static func validated(_ cents: Int, usedCents: Int) throws -> Int {
+        guard (minimumCents...maximumCents).contains(cents) else {
+            throw WalletDatabaseError.invalidInput("O limite deve ficar entre R$ 1,00 e R$ 50.000,00.")
+        }
+        guard cents >= usedCents else {
+            throw WalletDatabaseError.invalidInput("O novo limite não pode ser menor que o valor já utilizado.")
+        }
+        return cents
     }
+
 }

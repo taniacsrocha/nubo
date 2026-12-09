@@ -9,7 +9,7 @@ struct WalletCard: Identifiable, Hashable, Sendable {
     let name: String
     let bank: String
     let status: String
-    let creditLimitCents: Int
+    var creditLimitCents: Int
     let isVirtual: Bool
     let address: String
     let city: String

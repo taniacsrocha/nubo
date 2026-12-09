@@ -29,7 +29,7 @@ final class CardEntity {
 
     init(id: String = UUID().uuidString, userID: String, brand: String, last4: String, holderName: String,
          bank: String, expiryMonth: Int, expiryYear: Int,
-         creditLimitCents: Int? = CardCreditLimit.randomCents(),
+         creditLimitCents: Int? = CardCreditLimit.maximumCents,
          status: String = "Ativo", isVirtual: Bool,
          address: String? = nil, city: String? = nil, state: String? = nil,
          zipcode: String? = nil, country: String? = nil,
@@ -64,7 +64,7 @@ final class CardEntity {
             name: holderName,
             bank: bank,
             status: status,
-            creditLimitCents: creditLimitCents ?? CardCreditLimit.randomCents(),
+            creditLimitCents: creditLimitCents ?? CardCreditLimit.maximumCents,
             isVirtual: isVirtual,
             address: address ?? "",
             city: city ?? "",
