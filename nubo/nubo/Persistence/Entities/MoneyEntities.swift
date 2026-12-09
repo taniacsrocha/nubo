@@ -42,11 +42,12 @@ final class TransactionEntity {
     var directionRaw: String
     var category: String
     var iconName: String?            // nome de imagem do catálogo (netflix, paypal_logo...)
+    var logoDomain: String?
     var date: Date
 
     init(id: String = UUID().uuidString, userID: String, accountID: String, cardID: String? = nil,
          merchant: String, detail: String, amountCents: Int, direction: TransactionDirection,
-         category: String, iconName: String? = nil, date: Date) {
+         category: String, iconName: String? = nil, logoDomain: String? = nil, date: Date) {
         self.id = id
         self.userID = userID
         self.accountID = accountID
@@ -57,6 +58,7 @@ final class TransactionEntity {
         self.directionRaw = direction.rawValue
         self.category = category
         self.iconName = iconName
+        self.logoDomain = logoDomain
         self.date = date
     }
 
@@ -67,7 +69,8 @@ final class TransactionEntity {
     var domain: WalletTransaction {
         WalletTransaction(
             id: id, merchant: merchant, detail: detail, amount: Money.amount(fromCents: amountCents),
-            direction: direction, category: category, iconName: iconName, date: date, cardID: cardID
+            direction: direction, category: category, iconName: iconName,
+            logoDomain: logoDomain, date: date, cardID: cardID
         )
     }
 }
