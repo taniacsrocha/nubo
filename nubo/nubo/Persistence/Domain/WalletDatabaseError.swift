@@ -9,7 +9,6 @@ nonisolated enum WalletDatabaseError: LocalizedError, Equatable {
     case notFound(String)
     case invalidAmount
     case insufficientFunds
-    case duplicateOpenCardRequest
     case invalidInput(String)
     case storageFailure(String)
     case secretStoreFailure(Int32)
@@ -22,8 +21,6 @@ nonisolated enum WalletDatabaseError: LocalizedError, Equatable {
             return "Informe um valor maior que zero."
         case .insufficientFunds:
             return "Saldo insuficiente para esta operação."
-        case .duplicateOpenCardRequest:
-            return "Você já tem uma solicitação de cartão físico em andamento."
         case .invalidInput(let message):
             return message
         case .storageFailure(let message):

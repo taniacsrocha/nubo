@@ -2,6 +2,8 @@ import SwiftUI
 
 struct PurchasesView: View {
     @Environment(\.dismiss) private var dismiss
+    let transactions: [WalletTransaction]
+    let cardLabel: String?
 
     var body: some View {
         ScrollView {
@@ -20,18 +22,27 @@ struct PurchasesView: View {
                 .foregroundStyle(AppColors.primary)
                 .accessibilityLabel("Voltar")
 
-                Text("Suas compras")
+                Text(cardLabel.map { "Transações de \($0)" } ?? "Transações do cartão")
                     .font(.title3.weight(.bold))
                     .foregroundStyle(AppColors.textPrimary)
                     .padding(.leading, 10)
                     .accessibilityAddTraits(.isHeader)
 
-                VStack(spacing: 18) {
-                    ForEach(Purchase.samples) { purchase in
-                        PurchaseRow(purchase: purchase)
+                if transactions.isEmpty {
+                    ContentUnavailableView(
+                        "Nenhuma transação",
+                        systemImage: "creditcard",
+                        description: Text("As transações deste cartão aparecerão aqui.")
+                    )
+                    .frame(minHeight: 230)
+                } else {
+                    VStack(spacing: 18) {
+                        ForEach(transactions) { transaction in
+                            PurchaseRow(transaction: transaction)
+                        }
                     }
+                    .padding(.horizontal, 5)
                 }
-                .padding(.horizontal, 5)
             }
             .padding(.horizontal, 32)
             .padding(.top, 24)
@@ -46,33 +57,8 @@ struct PurchasesView: View {
     }
 }
 
-private struct Purchase: Identifiable {
-    let id: String
-    let merchant: String
-    let category: String
-    let amount: String
-    let image: String?
-    let initials: String
-    let color: Color
-
-    // Display data from the supplied design, until purchase history is available.
-    static let samples: [Purchase] = [
-        Purchase(id: "netflix", merchant: "Netflix", category: "Entertainment", amount: "– R$90", image: "purchase_netflix", initials: "N", color: .black),
-        Purchase(id: "amazon", merchant: "Amazon", category: "Ecommerce", amount: "– R$100", image: "purchase_amazon", initials: "a", color: .black),
-        Purchase(id: "steam", merchant: "Steam", category: "Games", amount: "– R$500", image: "home_steam", initials: "S", color: Color(red: 0.10, green: 0.25, blue: 0.35)),
-        Purchase(id: "apple-pay", merchant: "Apple pay", category: "Entertainment", amount: "– R$100", image: "purchase_apple_pay", initials: "", color: .black),
-        Purchase(id: "new-balance", merchant: "New balance", category: "Ecommerce", amount: "– R$2200", image: "purchase_new_balance", initials: "", color: .black),
-        Purchase(id: "walmart", merchant: "Walmart", category: "Supermercado", amount: "– R$340", image: nil, initials: "W", color: .blue),
-        Purchase(id: "centauro", merchant: "Centauro", category: "Ecommerce", amount: "– R$1540", image: "purchase_centauro", initials: "C", color: .red),
-        Purchase(id: "mobly", merchant: "Mobly", category: "Ecommerce", amount: "– R$4100", image: "purchase_mobly", initials: "", color: .clear),
-        Purchase(id: "latam", merchant: "Latam airlines", category: "Passagens aereas", amount: "– R$5440", image: "purchase_latam", initials: "", color: .clear),
-        Purchase(id: "adidas", merchant: "Adidas", category: "Ecommerce", amount: "– R$1230", image: "home_adidas", initials: "A", color: .black),
-        Purchase(id: "playstation", merchant: "Playstation", category: "Games", amount: "– R$1300", image: "purchase_playstation", initials: "", color: .clear)
-    ]
-}
-
 private struct PurchaseRow: View {
-    let purchase: Purchase
+    let transaction: WalletTransaction
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
@@ -82,15 +68,15 @@ private struct PurchaseRow: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(purchase.merchant)
+                    Text(transaction.merchant)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(purchase.amount)
+                    Text("\(transaction.direction == .expense ? "– " : "+ ")\(Money.format(transaction.amount))")
                         .fixedSize(horizontal: true, vertical: false)
                 }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color(red: 0.035, green: 0.065, blue: 0.14))
 
-                Text(purchase.category)
+                Text("\(transaction.category) · \(transaction.date.formatted(date: .abbreviated, time: .omitted))")
                     .font(.subheadline)
                     .foregroundStyle(Color(red: 0.58, green: 0.58, blue: 0.64))
             }
@@ -100,24 +86,18 @@ private struct PurchaseRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var circularLogo: Bool {
-        ["netflix", "steam", "adidas", "centauro"].contains(purchase.id)
-    }
-
     private var logo: some View {
-        ZStack {
-            if let image = purchase.image {
+        Group {
+            if let image = transaction.iconName {
                 Image(image)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 44, height: 44)
-                    .background(purchase.id == "netflix" ? Color.black : Color.clear)
-                    .clipShape(RoundedRectangle(cornerRadius: circularLogo ? 22 : 0))
             } else {
-                Circle().fill(purchase.color)
-                Text(purchase.initials)
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(.white)
+                Image(systemName: "creditcard.fill")
+                    .font(.system(size: 22))
+                    .foregroundStyle(AppColors.primary)
+                    .frame(width: 44, height: 44)
             }
         }
     }
@@ -125,6 +105,6 @@ private struct PurchaseRow: View {
 
 #Preview {
     NavigationStack {
-        PurchasesView()
+        PurchasesView(transactions: [], cardLabel: nil)
     }
 }

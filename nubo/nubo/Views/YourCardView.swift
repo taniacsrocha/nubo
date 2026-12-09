@@ -1,0 +1,339 @@
+import SwiftUI
+
+struct AddWalletCardSheet: View {
+    let isVirtual: Bool
+    let defaultBrand: CardBrand
+    let isSaving: Bool
+    let onSave: (NewWalletCard) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var holderName = ""
+    @State private var number = ""
+    @State private var expiryMonth = ""
+    @State private var expiryYear = ""
+    @State private var cvv = ""
+
+    private var cardDigits: String {
+        String(number.filter(\.isNumber).prefix(19))
+    }
+
+    private var parsedExpiry: (month: Int, year: Int)? {
+        guard let month = Int(expiryMonth),
+              var year = Int(expiryYear),
+              (1...12).contains(month),
+              expiryYear.count == 2 || expiryYear.count == 4 else {
+            return nil
+        }
+        if year < 100 { year += 2000 }
+        guard year >= 2000 else { return nil }
+        return (month, year)
+    }
+
+    private var canSave: Bool {
+        (12...19).contains(cardDigits.count)
+            && !holderName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && parsedExpiry != nil
+            && (3...4).contains(cvv.filter(\.isNumber).count)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack {
+                    Button("Cancelar") {
+                        dismiss()
+                    }
+                    .foregroundStyle(AppColors.primary)
+                    Spacer()
+                    Text("Cadastrar cartão")
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(AppColors.textPrimary)
+                    Spacer()
+                    Color.clear.frame(width: 56)
+                }
+                .padding(.top, 12)
+
+                inputField("Nome do titular", text: $holderName)
+                    .textContentType(.name)
+                    .textInputAutocapitalization(.words)
+
+                inputField("Número do cartão", text: $number)
+                    .keyboardType(.numberPad)
+                    .onChange(of: number) { _, value in
+                        number = String(value.filter(\.isNumber).prefix(19))
+                    }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Data de validade")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(AppColors.textPrimary)
+                    HStack(spacing: 10) {
+                        TextField("MM", text: $expiryMonth)
+                            .keyboardType(.numberPad)
+                            .multilineTextAlignment(.center)
+                            .frame(width: 72)
+                            .onChange(of: expiryMonth) { _, value in
+                                expiryMonth = String(value.filter(\.isNumber).prefix(2))
+                            }
+                        Text("/")
+                            .foregroundStyle(.secondary)
+                        TextField("AAAA", text: $expiryYear)
+                            .keyboardType(.numberPad)
+                            .multilineTextAlignment(.center)
+                            .frame(width: 88)
+                            .onChange(of: expiryYear) { _, value in
+                                expiryYear = String(value.filter(\.isNumber).prefix(4))
+                            }
+                        Spacer()
+                    }
+                    .font(.body)
+                    .padding(.horizontal, 14)
+                    .frame(height: 50)
+                    .background(Color.gray.opacity(0.09), in: RoundedRectangle(cornerRadius: 12))
+                }
+
+                inputField("CVV", text: $cvv, isSecure: true)
+                    .keyboardType(.numberPad)
+                    .onChange(of: cvv) { _, value in
+                        cvv = String(value.filter(\.isNumber).prefix(4))
+                    }
+
+                Button {
+                    guard let expiry = parsedExpiry else { return }
+                    let brand = detectedBrand(for: cardDigits)
+                    onSave(NewWalletCard(
+                        brand: brand.rawValue,
+                        number: cardDigits,
+                        holderName: holderName.trimmingCharacters(in: .whitespacesAndNewlines),
+                        bank: "Nubo Bank",
+                        expiryMonth: expiry.month,
+                        expiryYear: expiry.year,
+                        cvv: String(cvv.filter(\.isNumber)),
+                        isVirtual: isVirtual
+                    ))
+                } label: {
+                    HStack(spacing: 8) {
+                        if isSaving {
+                            ProgressView().tint(.white)
+                        }
+                        Text(isSaving ? "Salvando..." : "Salvar")
+                    }
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 52)
+                    .background(AppColors.primary, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(!canSave || isSaving)
+                .opacity(!canSave || isSaving ? 0.6 : 1)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+            }
+            .padding(.horizontal, 22)
+            .frame(maxWidth: 520)
+            .frame(maxWidth: .infinity)
+        }
+        .scrollIndicators(.hidden)
+        .background(.white)
+        .presentationDragIndicator(.visible)
+    }
+
+    private func inputField(
+        _ title: String,
+        text: Binding<String>,
+        isSecure: Bool = false
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(AppColors.textPrimary)
+            Group {
+                if isSecure {
+                    SecureField(title, text: text)
+                } else {
+                    TextField(title, text: text)
+                }
+            }
+            .font(.body)
+            .padding(.horizontal, 14)
+            .frame(height: 50)
+            .background(Color.gray.opacity(0.09), in: RoundedRectangle(cornerRadius: 12))
+        }
+    }
+
+    private func detectedBrand(for digits: String) -> CardBrand {
+        switch digits.first {
+        case "4":
+            .visa
+        case "2", "5":
+            .mastercard
+        default:
+            defaultBrand
+        }
+    }
+}
+
+struct YourCardView: View {
+    let confirmation: WalletCardConfirmation
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        GeometryReader { geometry in
+            VStack(spacing: 0) {
+                HStack {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(AppColors.primary)
+                            .frame(width: 42, height: 42)
+                            .overlay(Circle().stroke(AppColors.primary, lineWidth: 1.5))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Voltar")
+                    Spacer()
+                }
+                .padding(.top, 12)
+
+                Spacer(minLength: 24)
+
+                Text("Seu cartão")
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundStyle(AppColors.textPrimary)
+
+                Spacer(minLength: 32)
+
+                confirmationCard
+                    .frame(maxWidth: min(geometry.size.width - 48, 380))
+                    .padding(.horizontal, 24)
+
+                Spacer(minLength: 36)
+
+                Text("Um novo cartão\nà sua carteira para facilitar a sua vida")
+                    .font(.system(size: 17, weight: .regular))
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(AppColors.textPrimary)
+                    .padding(.horizontal, 24)
+
+                Spacer(minLength: 32)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.horizontal, 20)
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
+        }
+        .background(.white)
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarBackButtonHidden()
+    }
+
+    private var confirmationCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(confirmation.bank)
+                .font(.system(size: 19, weight: .bold))
+
+            HStack {
+                ConfirmationChip()
+                    .frame(width: 58, height: 42)
+                Spacer()
+                Image("contactless")
+                    .resizable()
+                    .renderingMode(.template)
+                    .scaledToFit()
+                    .frame(width: 40, height: 40)
+            }
+            .padding(.top, 36)
+
+            Spacer(minLength: 36)
+
+            Text(confirmation.number)
+                .font(.system(size: 18, weight: .semibold, design: .monospaced))
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+
+            Spacer(minLength: 36)
+
+            HStack(alignment: .bottom, spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Nome titular")
+                        .font(.system(size: 10))
+                    Text(confirmation.holderName)
+                        .font(.system(size: 13, weight: .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Data expiração")
+                        .font(.system(size: 10))
+                    Text(confirmation.expiry)
+                        .font(.system(size: 13, weight: .semibold))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Text(CardBrand(rawValue: confirmation.brand.lowercased())?.displayName.uppercased() ?? confirmation.brand.uppercased())
+                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 16)
+            .background(.white.opacity(0.18))
+            .padding(.horizontal, -20)
+            .padding(.bottom, -20)
+        }
+        .foregroundStyle(.white)
+        .padding(20)
+        .background {
+            RoundedRectangle(cornerRadius: 30)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color(red: 0.55, green: 0.02, blue: 0.89),
+                            Color(red: 0.43, green: 0.08, blue: 0.77),
+                            Color(red: 0.05, green: 0.65, blue: 0.72)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .overlay(alignment: .center) {
+                    Circle()
+                        .fill(.white.opacity(0.09))
+                        .frame(width: 260)
+                        .offset(x: 120, y: 30)
+                        .clipped()
+                }
+        }
+        .aspectRatio(0.68, contentMode: .fit)
+        .clipShape(RoundedRectangle(cornerRadius: 30))
+        .shadow(color: AppColors.primary.opacity(0.22), radius: 16, x: 0, y: 10)
+    }
+}
+
+private struct ConfirmationChip: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 7)
+            .fill(Color(red: 1, green: 0.82, blue: 0.46))
+            .overlay {
+                GeometryReader { geometry in
+                    Path { path in
+                        let width = geometry.size.width
+                        let height = geometry.size.height
+                        path.move(to: CGPoint(x: 0, y: height / 2))
+                        path.addLine(to: CGPoint(x: width, y: height / 2))
+                        path.move(to: CGPoint(x: width / 2, y: 0))
+                        path.addLine(to: CGPoint(x: width / 2, y: height))
+                        path.move(to: CGPoint(x: width * 0.28, y: 0))
+                        path.addLine(to: CGPoint(x: width * 0.28, y: height))
+                        path.move(to: CGPoint(x: width * 0.72, y: 0))
+                        path.addLine(to: CGPoint(x: width * 0.72, y: height))
+                    }
+                    .stroke(AppColors.primary.opacity(0.8), lineWidth: 1.5)
+                }
+                .padding(7)
+            }
+            .accessibilityHidden(true)
+    }
+}

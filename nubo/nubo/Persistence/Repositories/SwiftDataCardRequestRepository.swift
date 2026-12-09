@@ -14,13 +14,9 @@ final class SwiftDataCardRequestRepository: CardRequestRepository {
         db = database
     }
 
-    // Só existe uma solicitação aberta por usuário; a segunda recebe duplicateOpenCardRequest
     func requestPhysicalCard(forCardID cardID: String?) async throws -> PhysicalCardRequest {
         let userID = try db.activeUserID()
 
-        if try openEntity(userID: userID) != nil {
-            throw WalletDatabaseError.duplicateOpenCardRequest
-        }
         if let cardID, try db.card(id: cardID, userID: userID) == nil {
             throw WalletDatabaseError.notFound("o cartão")
         }

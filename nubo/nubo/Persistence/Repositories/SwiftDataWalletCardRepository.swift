@@ -21,7 +21,16 @@ final class SwiftDataWalletCardRepository: WalletCardRepository, WalletCardManag
             predicate: #Predicate { $0.userID == userID },
             sortBy: [SortDescriptor(\.createdAt)]
         )
-        return try db.context.fetch(descriptor).map { entity in
+        let entities = try db.context.fetch(descriptor)
+        var didAssignLimits = false
+        for entity in entities where entity.creditLimitCents == nil {
+            entity.creditLimitCents = CardCreditLimit.randomCents()
+            didAssignLimits = true
+        }
+        if didAssignLimits {
+            try db.save()
+        }
+        return try entities.map { entity in
             let cvv = try db.withSecrets { try db.secrets.cvv(forCardID: entity.id) } ?? ""
             return entity.walletCard(cvv: cvv)
         }
@@ -88,6 +97,7 @@ final class SwiftDataWalletCardRepository: WalletCardRepository, WalletCardManag
             bank: draft.bank,
             expiryMonth: draft.expiryMonth,
             expiryYear: draft.expiryYear,
+            creditLimitCents: CardCreditLimit.randomCents(),
             isVirtual: draft.isVirtual,
             address: draft.address,
             city: draft.city,

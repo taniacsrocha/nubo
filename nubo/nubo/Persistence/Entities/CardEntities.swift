@@ -17,6 +17,7 @@ final class CardEntity {
     var bank: String
     var expiryMonth: Int
     var expiryYear: Int             // 4 dígitos
+    var creditLimitCents: Int?
     var status: String              // "Ativo" ou "Bloqueado"
     var isVirtual: Bool
     var address: String?
@@ -27,7 +28,9 @@ final class CardEntity {
     var createdAt: Date
 
     init(id: String = UUID().uuidString, userID: String, brand: String, last4: String, holderName: String,
-         bank: String, expiryMonth: Int, expiryYear: Int, status: String = "Ativo", isVirtual: Bool,
+         bank: String, expiryMonth: Int, expiryYear: Int,
+         creditLimitCents: Int? = CardCreditLimit.randomCents(),
+         status: String = "Ativo", isVirtual: Bool,
          address: String? = nil, city: String? = nil, state: String? = nil,
          zipcode: String? = nil, country: String? = nil,
          createdAt: Date = .now) {
@@ -39,6 +42,7 @@ final class CardEntity {
         self.bank = bank
         self.expiryMonth = expiryMonth
         self.expiryYear = expiryYear
+        self.creditLimitCents = creditLimitCents
         self.status = status
         self.isVirtual = isVirtual
         self.address = address
@@ -60,6 +64,7 @@ final class CardEntity {
             name: holderName,
             bank: bank,
             status: status,
+            creditLimitCents: creditLimitCents ?? CardCreditLimit.randomCents(),
             isVirtual: isVirtual,
             address: address ?? "",
             city: city ?? "",

@@ -125,9 +125,13 @@ final class DatabaseDebugModel {
     func addTransaction(_ direction: TransactionDirection) async {
         let isExpense = direction == .expense
         await run(isExpense ? "despesa de R$ 25,00 registrada" : "entrada de R$ 100,00 registrada") {
+            let cards = try await repos.cards.fetchCards()
+            guard let card = cards.first else {
+                throw WalletDatabaseError.notFound("um cartão para associar à transação")
+            }
             _ = try await repos.transactions.addTransaction(NewTransaction(
                 merchant: isExpense ? "Padaria" : "Reembolso", detail: "Teste do banco",
-                amount: isExpense ? 25 : 100, direction: direction
+                amount: isExpense ? 25 : 100, direction: direction, cardID: card.id
             ))
         }
     }
@@ -248,7 +252,7 @@ struct DatabaseDebugView: View {
 
                 Section("Cartão físico") {
                     LabeledContent("Solicitação aberta", value: model.openRequest?.status.rawValue ?? "nenhuma")
-                    Button("Solicitar cartão físico (2ª vez deve recusar)") { Task { await model.requestPhysicalCard() } }
+                    Button("Solicitar cartão físico") { Task { await model.requestPhysicalCard() } }
                     Button("Cancelar solicitação") { Task { await model.cancelRequest() } }
                 }
 

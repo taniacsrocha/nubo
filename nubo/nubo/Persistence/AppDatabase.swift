@@ -152,6 +152,9 @@ final class AppDatabase {
     func insertTransaction(userID: String, draft: NewTransaction, adjustBalance: Bool) throws -> TransactionEntity {
         let cents = Money.cents(from: draft.amount)
         guard cents > 0 else { throw WalletDatabaseError.invalidAmount }
+        if let cardID = draft.cardID, try card(id: cardID, userID: userID) == nil {
+            throw WalletDatabaseError.notFound("o cartão associado à transação")
+        }
 
         let account = try account(for: userID)
         let entity = TransactionEntity(
