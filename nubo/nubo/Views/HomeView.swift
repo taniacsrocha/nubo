@@ -6,16 +6,31 @@ struct HomeView: View {
     @State private var isShowingPurchases = false
 
     @MainActor
-    init(repository: (any WalletCardRepository)? = nil) {
+    init(
+        repository: (any WalletCardRepository)? = nil,
+        cardManagingRepository: (any WalletCardManaging)? = nil,
+        transactionRepository: (any TransactionRepository)? = nil,
+        cardRequestRepository: (any CardRequestRepository)? = nil
+    ) {
         if let repository {
-            _viewModel = State(initialValue: WalletViewModel(repository: repository))
+            _viewModel = State(initialValue: WalletViewModel(
+                repository: repository,
+                cardManagingRepository: cardManagingRepository,
+                transactionRepository: transactionRepository,
+                cardRequestRepository: cardRequestRepository
+            ))
         } else {
             let repositories = AppDatabase.shared.repositories
             let persistentRepository = CardGenrWalletCardRepository(
                 cardRepository: repositories.cards,
                 sessionRepository: repositories.session
             )
-            _viewModel = State(initialValue: WalletViewModel(repository: persistentRepository))
+            _viewModel = State(initialValue: WalletViewModel(
+                repository: persistentRepository,
+                cardManagingRepository: cardManagingRepository ?? repositories.cards,
+                transactionRepository: transactionRepository ?? repositories.transactions,
+                cardRequestRepository: cardRequestRepository ?? repositories.cardRequests
+            ))
         }
     }
 
@@ -42,17 +57,18 @@ struct HomeView: View {
         .background(.white)
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $isShowingPurchases) {
-            PurchasesView()
+            PurchasesView(
+                transactions: viewModel.transactions(for: viewModel.selectedCardID),
+                cardLabel: viewModel.cards.first { $0.id == viewModel.selectedCardID }?.displayBrand
+            )
         }
         .task {
             if !viewModel.hasLoaded {
                 await viewModel.loadCards()
             }
         }
-        .onChange(of: selectedTab) { _, tab in
-            if tab == .cards {
-                Task { await viewModel.loadCards() }
-            }
+        .onChange(of: selectedTab) { _, _ in
+            Task { await viewModel.loadCards() }
         }
         .alert(
             "Nubo",
@@ -188,10 +204,6 @@ private struct HomeDashboardView: View {
     let onShowCards: () -> Void
     let onShowPurchases: () -> Void
 
-    private var selectedSnapshot: HomeCardSnapshot {
-        HomeCardSnapshot.samples[viewModel.selectedCardIndex % HomeCardSnapshot.samples.count]
-    }
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
@@ -225,7 +237,7 @@ private struct HomeDashboardView: View {
     private var carouselSection: some View {
         VStack(spacing: 10) {
             if viewModel.cards.isEmpty {
-                balanceCard(card: nil, snapshot: selectedSnapshot)
+                balanceCard(card: nil)
             } else {
                 WalletCardCarousel(
                     cardCount: viewModel.cards.count,
@@ -235,8 +247,7 @@ private struct HomeDashboardView: View {
                     )
                 ) { index in
                     balanceCard(
-                        card: viewModel.cards[index],
-                        snapshot: HomeCardSnapshot.samples[index % HomeCardSnapshot.samples.count]
+                        card: viewModel.cards[index]
                     )
                 }
                 // A new collection invalidates any in-flight transition, even after reordering.
@@ -246,7 +257,7 @@ private struct HomeDashboardView: View {
         }
     }
 
-    private func balanceCard(card: WalletCard?, snapshot: HomeCardSnapshot) -> some View {
+    private func balanceCard(card: WalletCard?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Image("login_profile")
@@ -279,18 +290,16 @@ private struct HomeDashboardView: View {
             .padding(.bottom, 50)
             .allowsHitTesting(false)
 
-            Text("Saldo disponível")
+            Text("Limite do cartão")
                 .allowsHitTesting(false)
                 .font(.system(size: 15))
                 .foregroundStyle(.white.opacity(0.8))
 
             HStack(alignment: .bottom) {
-                Text(snapshot.balance)
+                Text(card.map {
+                    Money.format(Money.amount(fromCents: $0.creditLimitCents))
+                } ?? "—")
                     .font(.system(size: 31, weight: .bold, design: .rounded))
-                Spacer()
-                Text("+14.35%")
-                    .font(.subheadline.weight(.bold))
-                    .padding(.bottom, 4)
             }
             .padding(.top, 8)
             .foregroundStyle(.white)
@@ -380,50 +389,32 @@ private struct HomeDashboardView: View {
                 .buttonStyle(.plain)
             }
 
-            ForEach(selectedSnapshot.transactions) { transaction in
-                TransactionRow(
-                    merchant: transaction.merchant,
-                    detail: transaction.detail,
-                    amount: transaction.amount,
-                    image: transaction.image
-                )
+            let transactions = viewModel.transactions(for: viewModel.selectedCardID)
+            if transactions.isEmpty {
+                Text("Nenhuma transação registrada neste cartão.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            } else {
+                ForEach(Array(transactions.prefix(4))) { transaction in
+                    TransactionRow(
+                        merchant: transaction.merchant,
+                        detail: transaction.category,
+                        amount: "\(transaction.direction == .expense ? "– " : "+ ")\(Money.format(transaction.amount))",
+                        image: transaction.iconName
+                    )
+                }
             }
         }
         .padding(.top, 2)
     }
 }
 
-private struct HomeCardSnapshot {
-    let balance: String
-    let transactions: [HomeTransaction]
-
-    private static let homeTransactions = [
-        HomeTransaction(merchant: "Steam", detail: "Games", amount: "– R$500", image: "home_steam"),
-        HomeTransaction(merchant: "Balenciaga", detail: "Entertainment", amount: "– R$4100", image: "home_balenciaga"),
-        HomeTransaction(merchant: "Playstation", detail: "Games", amount: "– R$1300", image: "purchase_playstation"),
-        HomeTransaction(merchant: "Adidas", detail: "Ecommerce", amount: "– R$1230", image: "home_adidas")
-    ]
-
-    static let samples = [
-        HomeCardSnapshot(balance: "R$ 8.640,00", transactions: homeTransactions),
-        HomeCardSnapshot(balance: "R$ 3.275,50", transactions: homeTransactions)
-    ]
-}
-
-private struct HomeTransaction: Identifiable {
-    let merchant: String
-    let detail: String
-    let amount: String
-    let image: String
-
-    var id: String { merchant }
-}
-
 private struct TransactionRow: View {
     let merchant: String
     let detail: String
     let amount: String
-    let image: String
+    let image: String?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -445,11 +436,19 @@ private struct TransactionRow: View {
         }
         .padding(.vertical, 4)
     }
+    @ViewBuilder
     private var transactionLogo: some View {
-        Image(image)
-            .resizable()
-            .scaledToFit()
-            .clipShape(RoundedRectangle(cornerRadius: image == "home_adidas" ? 22 : 0))
+        if let image {
+            Image(image)
+                .resizable()
+                .scaledToFit()
+        } else {
+            Image(systemName: "creditcard.fill")
+                .resizable()
+                .scaledToFit()
+                .padding(9)
+                .foregroundStyle(AppColors.primary)
+        }
     }
 }
 

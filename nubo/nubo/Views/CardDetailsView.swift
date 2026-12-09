@@ -92,6 +92,7 @@ struct CardDetailsView: View {
                 detailRow("Bandeira", value: card.displayBrand)
                 detailRow("Numero", value: card.number)
                 detailRow("Validade", value: card.expiry)
+                detailRow("Limite", value: Money.format(Money.amount(fromCents: card.creditLimitCents)))
                 securityCodeRow
             }
         }

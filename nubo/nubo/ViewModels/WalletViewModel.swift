@@ -20,6 +20,7 @@ actor MockWalletCardRepository: WalletCardRepository {
             name: "Ítalo Rocha",
             bank: "Nubo Bank",
             status: "Ativo",
+            creditLimitCents: CardCreditLimit.randomCents(),
             isVirtual: false,
             address: "Rua da Colina",
             city: "Cabo Branco",
@@ -36,6 +37,7 @@ actor MockWalletCardRepository: WalletCardRepository {
             name: "Ítalo Rocha",
             bank: "Nubo Bank",
             status: "Ativo",
+            creditLimitCents: CardCreditLimit.randomCents(),
             isVirtual: true,
             address: "Rua da Colina",
             city: "Cabo Branco",
@@ -63,7 +65,7 @@ actor MockWalletCardRepository: WalletCardRepository {
     }
 }
 
-actor CardGenrWalletCardRepository: WalletCardRepository {
+actor CardGenrWalletCardRepository: WalletCardRepository, WalletCardManaging {
     private let cardRepository: SwiftDataWalletCardRepository
     private let sessionRepository: SwiftDataSessionRepository
 
@@ -101,6 +103,10 @@ actor CardGenrWalletCardRepository: WalletCardRepository {
         return try await cardRepository.fetchCards()
     }
 
+    func addCard(_ draft: NewWalletCard) async throws -> WalletCard {
+        try await cardRepository.addCard(draft)
+    }
+
     func fetchPreferences(for cardID: String) async throws -> CardPreferences {
         try await cardRepository.fetchPreferences(for: cardID)
     }
@@ -118,6 +124,9 @@ actor CardGenrWalletCardRepository: WalletCardRepository {
 @Observable
 final class WalletViewModel {
     private let repository: any WalletCardRepository
+    private let cardManagingRepository: (any WalletCardManaging)?
+    private let transactionRepository: (any TransactionRepository)?
+    private let cardRequestRepository: (any CardRequestRepository)?
     private(set) var cards: [WalletCard] = [] {
         didSet {
             if !cards.contains(where: { $0.id == selectedCardID }) {
@@ -135,12 +144,23 @@ final class WalletViewModel {
         }
     }
     private(set) var preferencesByCardID: [String: CardPreferences] = [:]
+    private(set) var transactionsByCardID: [String: [WalletTransaction]] = [:]
     private(set) var isLoading = false
+    private(set) var isSavingCard = false
+    private(set) var isRequestingPhysicalCard = false
     private(set) var hasLoaded = false
     var errorMessage: String?
 
-    init(repository: (any WalletCardRepository)? = nil) {
+    init(
+        repository: (any WalletCardRepository)? = nil,
+        cardManagingRepository: (any WalletCardManaging)? = nil,
+        transactionRepository: (any TransactionRepository)? = nil,
+        cardRequestRepository: (any CardRequestRepository)? = nil
+    ) {
         self.repository = repository ?? MockWalletCardRepository()
+        self.cardManagingRepository = cardManagingRepository
+        self.transactionRepository = transactionRepository
+        self.cardRequestRepository = cardRequestRepository
     }
 
     func loadCards() async {
@@ -157,8 +177,98 @@ final class WalletViewModel {
             for card in cards {
                 preferencesByCardID[card.id] = try await repository.fetchPreferences(for: card.id)
             }
+
+            if let transactionRepository {
+                let transactions = try await transactionRepository.fetchTransactions(limit: nil)
+                var groupedTransactions: [String: [WalletTransaction]] = [:]
+                for transaction in transactions {
+                    guard let cardID = transaction.cardID else { continue }
+                    groupedTransactions[cardID, default: []].append(transaction)
+                }
+                transactionsByCardID = groupedTransactions
+            } else {
+                transactionsByCardID = [:]
+            }
         } catch {
             errorMessage = "Não foi possível carregar seus cartões: \(error.localizedDescription)"
+        }
+    }
+
+    func transactions(for cardID: String?) -> [WalletTransaction] {
+        guard let cardID else { return [] }
+        return transactionsByCardID[cardID] ?? []
+    }
+
+    func addCard(_ draft: NewWalletCard) async -> WalletCard? {
+        guard let cardManagingRepository else {
+            errorMessage = "O cadastro de cartões não está configurado."
+            return nil
+        }
+        guard !isSavingCard else { return nil }
+
+        isSavingCard = true
+        errorMessage = nil
+        defer { isSavingCard = false }
+
+        do {
+            let card = try await cardManagingRepository.addCard(draft)
+            cards.append(card)
+            selectedCardID = card.id
+            preferencesByCardID[card.id] = .defaults
+            return card
+        } catch {
+            errorMessage = "Não foi possível salvar o cartão: \(error.localizedDescription)"
+            return nil
+        }
+    }
+
+    func requestPhysicalCard(brand: CardBrand, holderName: String?) async -> WalletCardConfirmation? {
+        guard let cardRequestRepository else {
+            errorMessage = "A solicitação de cartão não está configurada."
+            return nil
+        }
+        guard let cardManagingRepository else {
+            errorMessage = "O cadastro de cartões não está configurado."
+            return nil
+        }
+        guard !isRequestingPhysicalCard else { return nil }
+
+        isRequestingPhysicalCard = true
+        errorMessage = nil
+        defer { isRequestingPhysicalCard = false }
+
+        do {
+            let generatedCards = try await CardGeneratorAPI.fetchCards(for: brand)
+            guard let generatedCard = generatedCards.first,
+                  let draft = NewWalletCard(
+                    generated: generatedCard,
+                    holderName: holderName,
+                    isVirtual: false
+                  ) else {
+                throw WalletDatabaseError.invalidInput("A API não retornou um cartão físico válido.")
+            }
+
+            let newCard = try await cardManagingRepository.addCard(draft)
+            do {
+                _ = try await cardRequestRepository.requestPhysicalCard(forCardID: newCard.id)
+            } catch {
+                let requestError = error
+                do {
+                    try await repository.deleteCard(id: newCard.id)
+                } catch {
+                    errorMessage = "O cartão foi criado, mas a solicitação falhou e não foi possível removê-lo: \(error.localizedDescription)"
+                    return nil
+                }
+                throw requestError
+            }
+
+            cards.append(newCard)
+            selectedCardID = newCard.id
+            preferencesByCardID[newCard.id] = .defaults
+            return WalletCardConfirmation(card: newCard, fullNumber: generatedCard.number)
+        } catch {
+            errorMessage = "Não foi possível gerar e solicitar o cartão: \(error.localizedDescription)"
+            return nil
         }
     }
 

@@ -27,3 +27,9 @@ nonisolated enum Money {
         return formatter.string(from: amount as NSDecimalNumber) ?? "\(amount)"
     }
 }
+
+nonisolated enum CardCreditLimit {
+    static func randomCents() -> Int {
+        Int.random(in: 1_500...10_000) * 100
+    }
+}
