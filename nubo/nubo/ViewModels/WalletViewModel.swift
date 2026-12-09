@@ -190,19 +190,28 @@ final class WalletViewModel {
                 preferencesByCardID[card.id] = try await repository.fetchPreferences(for: card.id)
             }
 
-            if let transactionRepository {
-                let transactions = try await transactionRepository.fetchTransactions(limit: nil)
-                var groupedTransactions: [String: [WalletTransaction]] = [:]
-                for transaction in transactions {
-                    guard let cardID = transaction.cardID else { continue }
-                    groupedTransactions[cardID, default: []].append(transaction)
-                }
-                transactionsByCardID = groupedTransactions
-            } else {
-                transactionsByCardID = [:]
-            }
+            await refreshTransactions()
         } catch {
             errorMessage = "Não foi possível carregar seus cartões: \(error.localizedDescription)"
+        }
+    }
+
+    private func refreshTransactions() async {
+        guard let transactionRepository else {
+            transactionsByCardID = [:]
+            return
+        }
+
+        do {
+            let transactions = try await transactionRepository.fetchTransactions(limit: nil)
+            var groupedTransactions: [String: [WalletTransaction]] = [:]
+            for transaction in transactions {
+                guard let cardID = transaction.cardID else { continue }
+                groupedTransactions[cardID, default: []].append(transaction)
+            }
+            transactionsByCardID = groupedTransactions
+        } catch {
+            errorMessage = "Não foi possível carregar as transações: \(error.localizedDescription)"
         }
     }
 
@@ -251,6 +260,7 @@ final class WalletViewModel {
             cards.append(card)
             selectedCardID = card.id
             preferencesByCardID[card.id] = .defaults
+            await refreshTransactions()
             return card
         } catch {
             errorMessage = "Não foi possível salvar o cartão: \(error.localizedDescription)"
@@ -301,6 +311,7 @@ final class WalletViewModel {
             cards.append(newCard)
             selectedCardID = newCard.id
             preferencesByCardID[newCard.id] = .defaults
+            await refreshTransactions()
             return WalletCardConfirmation(card: newCard, fullNumber: generatedCard.number)
         } catch {
             errorMessage = "Não foi possível gerar e solicitar o cartão: \(error.localizedDescription)"

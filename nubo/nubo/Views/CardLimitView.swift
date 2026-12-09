@@ -239,7 +239,7 @@ private actor CardLimitPreviewTransactions: TransactionRepository {
                 return WalletTransaction(
                     id: "preview-\(monthIndex)-\(week)", merchant: "Compra", detail: "",
                     amount: Decimal(amount), direction: .expense, category: "Compras",
-                    iconName: nil, date: date, cardID: "visa-001"
+                    iconName: nil, logoDomain: nil, date: date, cardID: "visa-001"
                 )
             }
         }

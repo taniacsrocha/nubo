@@ -411,7 +411,8 @@ private struct HomeDashboardView: View {
                         merchant: transaction.merchant,
                         detail: transaction.category,
                         amount: "\(transaction.direction == .expense ? "– " : "+ ")\(Money.format(transaction.amount))",
-                        image: transaction.iconName
+                        image: transaction.iconName,
+                        logoDomain: transaction.logoDomain
                     )
                 }
             }
@@ -425,11 +426,11 @@ private struct TransactionRow: View {
     let detail: String
     let amount: String
     let image: String?
+    let logoDomain: String?
 
     var body: some View {
         HStack(spacing: 12) {
-            transactionLogo
-                .frame(width: 44, height: 44)
+            TransactionMerchantLogo(domain: logoDomain, assetName: image)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(merchant)
@@ -445,20 +446,6 @@ private struct TransactionRow: View {
                 .foregroundStyle(.black)
         }
         .padding(.vertical, 4)
-    }
-    @ViewBuilder
-    private var transactionLogo: some View {
-        if let image {
-            Image(image)
-                .resizable()
-                .scaledToFit()
-        } else {
-            Image(systemName: "creditcard.fill")
-                .resizable()
-                .scaledToFit()
-                .padding(9)
-                .foregroundStyle(AppColors.primary)
-        }
     }
 }
 

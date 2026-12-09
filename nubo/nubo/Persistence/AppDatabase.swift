@@ -160,7 +160,8 @@ final class AppDatabase {
         let entity = TransactionEntity(
             userID: userID, accountID: account.id, cardID: draft.cardID,
             merchant: draft.merchant, detail: draft.detail, amountCents: cents,
-            direction: draft.direction, category: draft.category, iconName: draft.iconName, date: draft.date
+            direction: draft.direction, category: draft.category, iconName: draft.iconName,
+            logoDomain: draft.logoDomain, date: draft.date
         )
         context.insert(entity)
 

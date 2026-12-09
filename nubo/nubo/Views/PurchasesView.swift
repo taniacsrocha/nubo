@@ -62,8 +62,7 @@ private struct PurchaseRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
-            logo
-                .frame(width: 44, height: 44)
+            TransactionMerchantLogo(domain: transaction.logoDomain, assetName: transaction.iconName)
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
@@ -84,22 +83,6 @@ private struct PurchaseRow: View {
         }
         .frame(minHeight: 44)
         .accessibilityElement(children: .combine)
-    }
-
-    private var logo: some View {
-        Group {
-            if let image = transaction.iconName {
-                Image(image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 44, height: 44)
-            } else {
-                Image(systemName: "creditcard.fill")
-                    .font(.system(size: 22))
-                    .foregroundStyle(AppColors.primary)
-                    .frame(width: 44, height: 44)
-            }
-        }
     }
 }
 
