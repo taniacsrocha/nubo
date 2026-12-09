@@ -7,6 +7,19 @@ struct WalletCardCarousel<CardContent: View>: View {
     @Binding var selectedIndex: Int
 
     @ViewBuilder let cardContent: (Int) -> CardContent
+    let showsPagination: Bool
+
+    init(
+        cardCount: Int,
+        selectedIndex: Binding<Int>,
+        showsPagination: Bool = true,
+        @ViewBuilder cardContent: @escaping (Int) -> CardContent
+    ) {
+        self.cardCount = cardCount
+        self._selectedIndex = selectedIndex
+        self.showsPagination = showsPagination
+        self.cardContent = cardContent
+    }
 
     @Environment(\.accessibilityReduceMotion)
     private var reduceMotion
@@ -99,7 +112,7 @@ struct WalletCardCarousel<CardContent: View>: View {
 
             // Indicador de paginacao
 
-            if cardCount > 1 {
+            if showsPagination && cardCount > 1 {
 
                 paginationIndicator
             }

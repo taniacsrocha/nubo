@@ -89,8 +89,7 @@ struct LoginView: View {
                             HStack(spacing: 8 * scale) {
                                 LoginProviderButton(
                                     provider: "Google",
-                                    scale: scale,
-                                    isLoading: viewModel.isSigningInWithGoogle
+                                    scale: scale
                                 ) {
                                     Task { @MainActor in
                                         isWelcomePresented = await viewModel.loginWith(provider: "Google")
@@ -218,16 +217,12 @@ private struct LoginViewInputField: View {
 struct LoginProviderButton: View {
     let provider: String
     let scale: CGFloat
-    var isLoading = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10 * scale) {
-                if isLoading {
-                    ProgressView()
-                        .tint(.gray)
-                } else if provider == "Google" {
+                if provider == "Google" {
                     GoogleLoginMark()
                         .frame(width: 18 * scale, height: 18 * scale)
                 } else {
@@ -237,7 +232,7 @@ struct LoginProviderButton: View {
                         .frame(width: 18 * scale, height: 20 * scale)
                 }
 
-                Text(isLoading ? "Aguarde..." : provider)
+                Text(provider)
                     .font(.system(size: 14 * scale, weight: provider == "Google" ? .medium : .regular))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -252,8 +247,16 @@ struct LoginProviderButton: View {
             }
             .shadow(color: .black.opacity(0.18), radius: 1, x: 0, y: 1.5)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LoginProviderButtonStyle())
         .accessibilityLabel("Entrar com \(provider)")
+    }
+}
+
+private struct LoginProviderButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        // Preserve provider colors while disabled during another sign-in request.
+        configuration.label
+            .opacity(configuration.isPressed ? 0.85 : 1)
     }
 }
 

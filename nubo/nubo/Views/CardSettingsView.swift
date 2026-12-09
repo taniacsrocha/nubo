@@ -15,6 +15,32 @@ struct CardSettingsView: View {
         viewModel.cards.filter { $0.isVirtual == (selectedCardType == .virtual) }
     }
 
+    private var activeCard: WalletCard? {
+        selectedCards.first(where: { $0.id == viewModel.selectedCardID }) ?? selectedCards.first
+    }
+
+    private var carouselSelection: Binding<Int> {
+        Binding(
+            get: {
+                selectedCards.firstIndex(where: { $0.id == viewModel.selectedCardID }) ?? 0
+            },
+            set: { index in
+                let cards = selectedCards
+                guard cards.indices.contains(index),
+                      let walletIndex = viewModel.cards.firstIndex(where: { $0.id == cards[index].id }) else {
+                    return
+                }
+                viewModel.selectedCardIndex = walletIndex
+            }
+        )
+    }
+
+    private func synchronizeSelection() {
+        guard let card = activeCard,
+              let index = viewModel.cards.firstIndex(where: { $0.id == card.id }) else { return }
+        viewModel.selectedCardIndex = index
+    }
+
     private var physicalCardCount: Int {
         viewModel.cards.filter { !$0.isVirtual }.count
     }
@@ -42,10 +68,11 @@ struct CardSettingsView: View {
                         isAddCardPresented = true
                     } label: {
                         Image(systemName: "plus")
-                            .font(.system(size: 19, weight: .medium))
+                            .font(.system(size: 16, weight: .regular))
                             .foregroundStyle(AppColors.primary)
+                            .frame(width: 22, height: 22)
+                            .background(Color.gray.opacity(0.07), in: Circle())
                             .frame(width: 44, height: 44)
-                            .background(Color.gray.opacity(0.13), in: Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Adicionar cartão")
@@ -56,37 +83,43 @@ struct CardSettingsView: View {
                 if viewModel.isLoading && viewModel.cards.isEmpty {
                     ProgressView("Carregando cartões...")
                         .frame(maxWidth: .infinity, minHeight: 240)
-                } else if !selectedCards.isEmpty {
-                    ForEach(selectedCards) { card in
-                        VStack(spacing: 18) {
-                            cardStack(for: card)
-
-                            NavigationLink(destination: CardDetailsView(card: card, viewModel: viewModel)) {
-                                HStack(spacing: 12) {
-                                    Text("Ver detalhes")
-                                    Image(systemName: "arrow.right")
-                                }
-                                .font(.system(size: 14, weight: .medium))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 20)
-                                .frame(height: 46)
-                                .background(AppColors.primary, in: Capsule())
-                                .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.plain)
-
-                            Text("Suas compras")
-                                .font(.system(size: 17, weight: .medium))
-                                .foregroundStyle(Color(white: 0.21))
-                                .padding(.top, 4)
-
-                            settingsDisclosure(for: card)
-                            if expandedSettingsCardIDs.contains(card.id) {
-                                settingsPanel(for: card)
-                            }
+                } else if let card = activeCard {
+                    VStack(spacing: 18) {
+                        WalletCardCarousel(
+                            cardCount: selectedCards.count,
+                            selectedIndex: carouselSelection,
+                            showsPagination: false
+                        ) { index in
+                            cardStack(for: selectedCards[index])
                         }
-                        .padding(.bottom, 12)
+                        .id(selectedCards.map(\.id))
+
+                        NavigationLink(destination: CardDetailsView(card: card, viewModel: viewModel)) {
+                            HStack(spacing: 12) {
+                                Text("Ver detalhes")
+                                Image(systemName: "arrow.right")
+                            }
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 20)
+                            .frame(height: 38)
+                            .background(AppColors.primary, in: Capsule())
+                            .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.plain)
+
+                        Text("Configuração cartão")
+                            .font(.system(size: 17, weight: .medium))
+                            .foregroundStyle(Color(white: 0.21))
+                            .padding(.top, 4)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                        settingsDisclosure(for: card)
+                        if expandedSettingsCardIDs.contains(card.id) {
+                            settingsPanel(for: card)
+                        }
                     }
+                    .padding(.bottom, 12)
                 } else {
                     ContentUnavailableView(
                         selectedCardType == .physical ? "Nenhum cartão físico" : "Nenhum cartão virtual",
@@ -96,38 +129,41 @@ struct CardSettingsView: View {
                     .frame(minHeight: 230)
                 }
 
-                Button {
-                    Task {
-                        let selectedCard = selectedCards.first
-                        let brand = selectedCard.flatMap {
-                            CardBrand(rawValue: $0.type.lowercased())
-                        } ?? .visa
-                        if let confirmation = await viewModel.requestPhysicalCard(
-                            brand: brand,
-                            holderName: selectedCard?.name
-                        ) {
-                            selectedCardType = .physical
-                            cardConfirmation = confirmation
+                GeometryReader { geometry in
+                    Button {
+                        Task {
+                            let selectedCard = activeCard
+                            let brand = selectedCard.flatMap {
+                                CardBrand(rawValue: $0.type.lowercased())
+                            } ?? .visa
+                            if let confirmation = await viewModel.requestPhysicalCard(
+                                brand: brand,
+                                holderName: selectedCard?.name
+                            ) {
+                                selectedCardType = .physical
+                                cardConfirmation = confirmation
+                            }
                         }
-                    }
-                } label: {
-                    HStack(spacing: 10) {
-                        if viewModel.isRequestingPhysicalCard {
-                            ProgressView()
-                                .tint(.white)
-                        } else {
-                            Image(systemName: "creditcard.fill")
+                    } label: {
+                        HStack(spacing: 10) {
+                            if viewModel.isRequestingPhysicalCard {
+                                ProgressView()
+                                    .tint(.white)
+                            } else {
+                                Image(systemName: "creditcard.fill")
+                            }
+                            Text(viewModel.isRequestingPhysicalCard ? "Solicitando..." : "Solicitar cartão")
                         }
-                        Text(viewModel.isRequestingPhysicalCard ? "Solicitando..." : "Solicitar cartão")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: (geometry.size.width - 4) / 2, height: 44)
+                        .background(AppColors.primary, in: Capsule())
                     }
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .buttonStyle(.plain)
+                    .disabled(viewModel.isRequestingPhysicalCard)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 50)
-                    .background(AppColors.primary, in: Capsule())
                 }
-                .buttonStyle(.plain)
-                .disabled(viewModel.isRequestingPhysicalCard)
+                .frame(height: 44)
                 .padding(.top, 4)
             }
             .padding(.horizontal, 22)
@@ -139,14 +175,19 @@ struct CardSettingsView: View {
         .background(.white)
         .onAppear {
             selectAvailableCardType()
+            synchronizeSelection()
         }
-        .onChange(of: viewModel.cards.map(\.isVirtual)) { _, _ in
+        .onChange(of: viewModel.cards) { _, _ in
             selectAvailableCardType()
+            synchronizeSelection()
+        }
+        .onChange(of: selectedCardType) { _, _ in
+            synchronizeSelection()
         }
         .sheet(isPresented: $isAddCardPresented, onDismiss: presentPendingConfirmation) {
             AddWalletCardSheet(
                 isVirtual: selectedCardType == .virtual,
-                defaultBrand: selectedCards.first.flatMap {
+                defaultBrand: activeCard.flatMap {
                     CardBrand(rawValue: $0.type.lowercased())
                 } ?? .visa,
                 isSaving: viewModel.isSavingCard
@@ -215,9 +256,10 @@ struct CardSettingsView: View {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(AppColors.primary)
-                    .frame(width: 42, height: 42)
+                    .frame(width: 32, height: 32)
                     .background(.white, in: Circle())
                     .overlay(Circle().stroke(AppColors.primary, lineWidth: 1.5))
+                    .frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Voltar")
@@ -261,7 +303,7 @@ struct CardSettingsView: View {
                 .scaleEffect(x: 0.92, y: 1)
                 .offset(y: -14)
 
-            WalletCardView(card: card)
+            WalletCardView(card: card, usesSettingsArtwork: true)
         }
         .padding(.horizontal, 14)
         .padding(.top, 28)
@@ -285,8 +327,8 @@ struct CardSettingsView: View {
             Divider().padding(.leading, 48)
 
             preferenceToggle(
-                title: "Pagamentos por aproximação",
-                iconName: "contactless",
+                title: "Pagamentos por\naproximação",
+                iconName: "settings_contactless",
                 isOn: preferences.contactlessPayments
             ) { updated in
                 var next = preferences
@@ -297,9 +339,8 @@ struct CardSettingsView: View {
             Divider().padding(.leading, 48)
 
             preferenceToggle(
-                title: "Saque terminal eletrônico",
-                iconName: nil,
-                systemImage: "banknote",
+                title: "Saque terminal\neletrônico",
+                iconName: "settings_cash",
                 isOn: preferences.atmWithdrawals
             ) { updated in
                 var next = preferences
@@ -314,7 +355,8 @@ struct CardSettingsView: View {
             } label: {
                 settingsRow(
                     title: "Alterar PIN",
-                    iconName: "login_key",
+                    iconName: nil,
+                    systemImage: "rectangle.and.pencil.and.ellipsis",
                     trailing: "chevron.right"
                 )
             }
@@ -350,7 +392,7 @@ struct CardSettingsView: View {
         Toggle(isOn: Binding(get: { isOn }, set: setValue)) {
             settingsRow(title: title, iconName: iconName, systemImage: systemImage)
         }
-        .tint(AppColors.primary)
+        .toggleStyle(CardPreferenceToggleStyle())
         .frame(minHeight: 52)
         .padding(.horizontal, 4)
     }
@@ -426,5 +468,57 @@ private enum CardSettingsAlert: Identifiable {
         switch self {
         case .pin: "A alteração da senha ficará disponível quando o serviço bancário for integrado."
         }
+    }
+}
+
+private struct CardPreferenceToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            configuration.isOn.toggle()
+        } label: {
+            HStack(spacing: 10) {
+                configuration.label
+                ZStack {
+                    if configuration.isOn {
+                        Image("settings_toggle_on")
+                            .resizable()
+                            .scaledToFit()
+                    } else {
+                        Capsule()
+                            .fill(Color(white: 0.78))
+                        Circle()
+                            .fill(.white)
+                            .padding(2)
+                            .frame(width: 28)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Circle()
+                            .stroke(Color(white: 0.7), lineWidth: 1)
+                            .frame(width: 8, height: 8)
+                            .padding(.trailing, 9)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                }
+                .frame(width: 64, height: 28)
+                .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(configuration.isOn ? "Ativado" : "Desativado")
+    }
+}
+
+#Preview("Meus cartões") {
+    CardSettingsPreview()
+}
+
+private struct CardSettingsPreview: View {
+    @State private var viewModel = WalletViewModel(repository: MockWalletCardRepository())
+
+    var body: some View {
+        NavigationStack {
+            CardSettingsView(viewModel: viewModel, onBack: {})
+        }
+        .task { await viewModel.loadCards() }
     }
 }

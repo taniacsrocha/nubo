@@ -88,8 +88,7 @@ struct RegisterView: View {
 
                     HStack(spacing: 8 * scale) {
                         LoginProviderButton(
-                            provider: "Google", scale: scale,
-                            isLoading: viewModel.isSigningInWithGoogle
+                            provider: "Google", scale: scale
                         ) {
                             Task { @MainActor in
                                 isHomePresented = await viewModel.loginWith(provider: "Google")
