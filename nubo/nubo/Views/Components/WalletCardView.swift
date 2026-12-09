@@ -3,15 +3,17 @@ import SwiftUI
 struct WalletCardView: View {
     let card: WalletCard
     let usesSettingsArtwork: Bool
+    let usesLimitArtwork: Bool
 
-    init(card: WalletCard, usesSettingsArtwork: Bool = false) {
+    init(card: WalletCard, usesSettingsArtwork: Bool = false, usesLimitArtwork: Bool = false) {
         self.card = card
         self.usesSettingsArtwork = usesSettingsArtwork
+        self.usesLimitArtwork = usesLimitArtwork
     }
 
     var body: some View {
-        if usesSettingsArtwork {
-            SettingsWalletCardArtwork(card: card)
+        if usesSettingsArtwork || usesLimitArtwork {
+            SettingsWalletCardArtwork(card: card, usesLimitArtwork: usesLimitArtwork)
         } else {
             standardCard
         }
@@ -163,24 +165,34 @@ private struct CardArtworkPattern: Shape {
 
 private struct SettingsWalletCardArtwork: View {
     let card: WalletCard
+    let usesLimitArtwork: Bool
 
     var body: some View {
         GeometryReader { geometry in
             let scale = geometry.size.width / 305
 
             ZStack(alignment: .topLeading) {
-                Color(red: 0.59, green: 0.20, blue: 1)
+                if usesLimitArtwork {
+                    Image("limit_card_background")
+                        .resizable()
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                        .accessibilityHidden(true)
+                } else {
+                    Color(red: 0.59, green: 0.20, blue: 1)
+                }
 
                 Image("settings_card_artwork")
                     .resizable()
                     .scaledToFill()
                     .frame(width: 198 * scale, height: geometry.size.height, alignment: .topTrailing)
                     .frame(maxWidth: .infinity, alignment: .trailing)
+                    .opacity(usesLimitArtwork ? 0 : 1)
                     .accessibilityHidden(true)
 
                 // The artwork continues behind the translucent footer asset.
                 Image("settings_card_footer")
                     .resizable()
+                    .saturation(usesLimitArtwork ? 0 : 1)
                     .frame(height: 56 * scale)
                     .frame(maxHeight: .infinity, alignment: .bottom)
                     .accessibilityHidden(true)
@@ -234,6 +246,13 @@ private struct SettingsWalletCardArtwork: View {
                     if card.displayBrand.lowercased() == "visa" {
                         Image("settings_visa")
                             .resizable()
+                            .scaledToFit()
+                            .frame(width: 49 * scale, height: 48 * scale)
+                            .accessibilityHidden(true)
+                    } else if card.displayBrand.lowercased() == "mastercard" {
+                        Image("mastercard_logo")
+                            .resizable()
+                            .renderingMode(.template)
                             .scaledToFit()
                             .frame(width: 49 * scale, height: 48 * scale)
                             .accessibilityHidden(true)

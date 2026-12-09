@@ -52,7 +52,7 @@ struct HomeView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            HomeTabBar(selection: $selectedTab)
+            HomeTabBar(selection: $selectedTab, wallet: viewModel)
         }
         .background(.white)
         .toolbar(.hidden, for: .navigationBar)
@@ -91,6 +91,7 @@ private enum HomeTab {
 
 private struct HomeTabBar: View {
     @Binding var selection: HomeTab
+    let wallet: WalletViewModel
     private let iconSize: CGFloat = 24
 
     var body: some View {
@@ -103,8 +104,16 @@ private struct HomeTabBar: View {
             HStack(alignment: .center) {
                 tabButton(.home, image: "wallet-2", label: "Início")
                     .frame(maxWidth: .infinity)
-                chartIcon
-                    .frame(maxWidth: .infinity)
+                NavigationLink {
+                    CardLimitView(wallet: wallet)
+                } label: {
+                    chartIcon
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Status renda e limite do cartão")
+                .frame(maxWidth: .infinity)
                 Color.clear.frame(maxWidth: .infinity)
                 Image("currency_exchange")
                     .resizable()
@@ -117,8 +126,9 @@ private struct HomeTabBar: View {
                 tabButton(.cards, image: "setting", label: "Configurações")
                     .frame(maxWidth: .infinity)
             }
+            .frame(height: 44)
             .padding(.horizontal, 12)
-            .padding(.top, 21)
+            .padding(.top, 11)
 
             Button {
                 selection = .cards
