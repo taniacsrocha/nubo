@@ -108,7 +108,7 @@ struct CardSettingsView: View {
                         }
                         .buttonStyle(.plain)
 
-                        Text("Suas compras")
+                        Text("Configuração cartão")
                             .font(.system(size: 17, weight: .medium))
                             .foregroundStyle(Color(white: 0.21))
                             .padding(.top, 4)
@@ -129,38 +129,41 @@ struct CardSettingsView: View {
                     .frame(minHeight: 230)
                 }
 
-                Button {
-                    Task {
-                        let selectedCard = activeCard
-                        let brand = selectedCard.flatMap {
-                            CardBrand(rawValue: $0.type.lowercased())
-                        } ?? .visa
-                        if let confirmation = await viewModel.requestPhysicalCard(
-                            brand: brand,
-                            holderName: selectedCard?.name
-                        ) {
-                            selectedCardType = .physical
-                            cardConfirmation = confirmation
+                GeometryReader { geometry in
+                    Button {
+                        Task {
+                            let selectedCard = activeCard
+                            let brand = selectedCard.flatMap {
+                                CardBrand(rawValue: $0.type.lowercased())
+                            } ?? .visa
+                            if let confirmation = await viewModel.requestPhysicalCard(
+                                brand: brand,
+                                holderName: selectedCard?.name
+                            ) {
+                                selectedCardType = .physical
+                                cardConfirmation = confirmation
+                            }
                         }
-                    }
-                } label: {
-                    HStack(spacing: 10) {
-                        if viewModel.isRequestingPhysicalCard {
-                            ProgressView()
-                                .tint(.white)
-                        } else {
-                            Image(systemName: "creditcard.fill")
+                    } label: {
+                        HStack(spacing: 10) {
+                            if viewModel.isRequestingPhysicalCard {
+                                ProgressView()
+                                    .tint(.white)
+                            } else {
+                                Image(systemName: "creditcard.fill")
+                            }
+                            Text(viewModel.isRequestingPhysicalCard ? "Solicitando..." : "Solicitar cartão")
                         }
-                        Text(viewModel.isRequestingPhysicalCard ? "Solicitando..." : "Solicitar cartão")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: (geometry.size.width - 4) / 2, height: 44)
+                        .background(AppColors.primary, in: Capsule())
                     }
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .buttonStyle(.plain)
+                    .disabled(viewModel.isRequestingPhysicalCard)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 50)
-                    .background(AppColors.primary, in: Capsule())
                 }
-                .buttonStyle(.plain)
-                .disabled(viewModel.isRequestingPhysicalCard)
+                .frame(height: 44)
                 .padding(.top, 4)
             }
             .padding(.horizontal, 22)
