@@ -4,6 +4,7 @@ struct HomeView: View {
     @State private var viewModel: WalletViewModel
     @State private var userProfile = UserProfileViewModel(repository: AppDatabase.shared.repositories.session)
     @State private var selectedTab: HomeTab = .home
+    @State private var initialHomeCardID: String?
     @State private var isShowingPurchases = false
     @State private var isShowingPayments = false
     @State private var isShowingIncome = false
@@ -46,6 +47,7 @@ struct HomeView: View {
                     HomeDashboardView(
                         viewModel: viewModel,
                         userProfile: userProfile,
+                        initialCardID: initialHomeCardID,
                         onShowCards: { selectedTab = .cards },
                         onShowPurchases: { isShowingPurchases = true },
                         onShowPayments: { isShowingPayments = true },
@@ -80,6 +82,9 @@ struct HomeView: View {
             await userProfile.load()
             if !viewModel.hasLoaded {
                 await viewModel.loadCards()
+            }
+            if initialHomeCardID == nil {
+                initialHomeCardID = viewModel.selectedCardID
             }
         }
         .onChange(of: selectedTab) { _, _ in
@@ -248,6 +253,7 @@ private struct HomeTabBarNotch: Shape {
 private struct HomeDashboardView: View {
     let viewModel: WalletViewModel
     let userProfile: UserProfileViewModel
+    let initialCardID: String?
     let onShowCards: () -> Void
     let onShowPurchases: () -> Void
     let onShowPayments: () -> Void
@@ -362,8 +368,14 @@ private struct HomeDashboardView: View {
         .padding(.top, 14)
         .padding(.bottom, 27)
         .background {
-            WalletCardBackground(cardID: card?.id ?? "empty-wallet")
-                .clipShape(RoundedRectangle(cornerRadius: 29))
+            Group {
+                if card == nil || card?.id == initialCardID {
+                    HomeDefaultCardBackground()
+                } else {
+                    WalletCardBackground(cardID: card?.id ?? "empty-wallet")
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 29))
         }
     }
 
