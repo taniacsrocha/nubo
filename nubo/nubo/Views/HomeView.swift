@@ -5,6 +5,8 @@ struct HomeView: View {
     @State private var userProfile = UserProfileViewModel(repository: AppDatabase.shared.repositories.session)
     @State private var selectedTab: HomeTab = .home
     @State private var isShowingPurchases = false
+    @State private var isShowingPayments = false
+    @State private var isShowingIncome = false
     @State private var cardNotice: CardRequestNotice?
 
     @MainActor
@@ -45,7 +47,9 @@ struct HomeView: View {
                         viewModel: viewModel,
                         userProfile: userProfile,
                         onShowCards: { selectedTab = .cards },
-                        onShowPurchases: { isShowingPurchases = true }
+                        onShowPurchases: { isShowingPurchases = true },
+                        onShowPayments: { isShowingPayments = true },
+                        onShowIncome: { isShowingIncome = true }
                     )
                 case .cards:
                     CardSettingsView(viewModel: viewModel) {
@@ -55,7 +59,7 @@ struct HomeView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            HomeTabBar(selection: $selectedTab, wallet: viewModel, userProfile: userProfile, onLimitSaved: { cardNotice = .limitUpdated })
+            HomeTabBar(selection: $selectedTab, wallet: viewModel, userProfile: userProfile, onLimitSaved: { cardNotice = .limitUpdated }, onShowTransactions: { isShowingPurchases = true })
         }
         .modifier(CardRequestNoticeModifier(notice: $cardNotice))
         .background(.white)
@@ -65,6 +69,12 @@ struct HomeView: View {
                 transactions: viewModel.transactions(for: viewModel.selectedCardID),
                 cardLabel: viewModel.cards.first { $0.id == viewModel.selectedCardID }?.displayBrand
             )
+        }
+        .navigationDestination(isPresented: $isShowingPayments) {
+            PaymentsView()
+        }
+        .navigationDestination(isPresented: $isShowingIncome) {
+            CardLimitView(wallet: viewModel, onLimitSaved: { cardNotice = .limitUpdated })
         }
         .task {
             await userProfile.load()
@@ -99,6 +109,7 @@ private struct HomeTabBar: View {
     let wallet: WalletViewModel
     let userProfile: UserProfileViewModel
     let onLimitSaved: () -> Void
+    let onShowTransactions: () -> Void
     private let iconSize: CGFloat = 24
 
     var body: some View {
@@ -122,14 +133,19 @@ private struct HomeTabBar: View {
                 .accessibilityLabel("Status renda e limite do cartão")
                 .frame(maxWidth: .infinity)
                 Color.clear.frame(maxWidth: .infinity)
-                Image("currency_exchange")
-                    .resizable()
-                    .renderingMode(.template)
-                    .scaledToFit()
-                    .frame(width: iconSize, height: iconSize)
-                    .foregroundStyle(.white)
-                    .accessibilityHidden(true)
-                    .frame(maxWidth: .infinity)
+                Button(action: onShowTransactions) {
+                    Image("currency_exchange")
+                        .resizable()
+                        .renderingMode(.template)
+                        .scaledToFit()
+                        .frame(width: iconSize, height: iconSize)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Transações")
+                .frame(maxWidth: .infinity)
                 NavigationLink {
                     AccountSettingsView(userProfile: userProfile)
                 } label: {
@@ -234,6 +250,8 @@ private struct HomeDashboardView: View {
     let userProfile: UserProfileViewModel
     let onShowCards: () -> Void
     let onShowPurchases: () -> Void
+    let onShowPayments: () -> Void
+    let onShowIncome: () -> Void
 
     var body: some View {
         ScrollView {
@@ -333,8 +351,8 @@ private struct HomeDashboardView: View {
             .allowsHitTesting(false)
 
             HStack(spacing: 0) {
-                quickAction("Transferências", image: "transferencias")
-                quickAction("Pagamentos", image: "pagamentos")
+                quickAction("Transferências", image: "transferencias", onTap: onShowIncome)
+                quickAction("Pagamentos", image: "pagamentos", onTap: onShowPayments)
                 quickAction("Compras", image: "compras", onTap: onShowPurchases)
                 quickAction("Novo cartão", image: "novo_cartao", onTap: onShowCards)
             }
