@@ -28,19 +28,17 @@ Pessoas que possuem vários cartões podem encontrar dificuldades para acompanha
 
 O Nubo reúne a gestão de cartões e a consulta de informações financeiras em uma interface única. O aplicativo permite visualizar a carteira, acompanhar transações e ajustar preferências dos cartões, com armazenamento local seguro e fluxo de autenticação.
 
-## Funcionalidades
+## Funcionalidades por View
 
-- Onboarding e login de usuários.
-- Autenticação com Google integrada ao Firebase.
-- Tela inicial com cartão selecionado, saldo e atividade recente.
-- Consulta de compras e histórico de transações.
-- Visualização de cartões físicos e virtuais.
-- Alteração de limite, bloqueio e preferências do cartão.
-- Solicitação e controle de cartão físico.
-- Geração de cartões fictícios por API para testes.
-- Perfil, notificações e dados da conta.
-- Persistência local dos dados por usuário.
-- Armazenamento de CVV no Keychain do iOS, quando disponível.
+1. **`OnboardingView`:** apresentação inicial do aplicativo e acesso ao fluxo de entrada.
+2. **`LoginView`:** acesso por e-mail e senha ou autenticação com Google integrada ao Firebase.
+3. **`RegisterView`:** criação da conta e registro das informações do usuário.
+4. **`HomeView`:** visualização do cartão selecionado, saldo, atividade recente, resumo financeiro e acesso às compras.
+5. **`CardLimitView`:** acompanhamento da renda, despesas e limite do cartão por meio de gráficos.
+6. **`CardSettingsView`:** visualização dos cartões, alteração do limite e configuração de bloqueio, pagamentos online, aproximação e saques.
+7. **`CardDetailsView`:** consulta dos dados do cartão, incluindo bandeira, titular, banco, validade, limite e status.
+8. **`YourCardView`:** cadastro de novos cartões e solicitação de cartão físico.
+9. **`PurchasesView`:** consulta do histórico de compras e das transações realizadas no cartão selecionado.
 
 ## Tecnologias utilizadas
 
