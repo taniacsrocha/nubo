@@ -2,8 +2,12 @@ import SwiftUI
 
 struct PaymentsView: View {
     @Environment(\.dismiss) private var dismiss
+    @State private var selectedFilter: PaymentHistoryFilter = .all
 
     var body: some View {
+        let payments = DemoPayment.examples
+        let paid = payments.filter { !$0.pending }
+        let history = payments.filter { selectedFilter.includes($0) }
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Button { dismiss() } label: {
@@ -26,12 +30,43 @@ struct PaymentsView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                Text("Pagamentos recentes")
-                    .font(.headline)
-                    .foregroundStyle(AppColors.textPrimary)
+                PaymentMonthSummary(totalCents: paid.reduce(0) { $0 + $1.cents }, count: paid.count)
 
-                ForEach(DemoPayment.examples) { payment in
-                    DemoPaymentRow(payment: payment)
+                if let next = payments.first(where: { $0.pending }) {
+                    NextDemoPayment(payment: next)
+                }
+
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Histórico de pagamentos")
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundStyle(AppColors.textPrimary)
+
+                    HStack(spacing: 10) {
+                        ForEach(PaymentHistoryFilter.allCases) { filter in
+                            Button {
+                                selectedFilter = filter
+                            } label: {
+                                Text(filter.rawValue)
+                                    .font(.system(size: 14))
+                                    .padding(.horizontal, 18)
+                                    .padding(.vertical, 10)
+                                    .foregroundStyle(selectedFilter == filter ? .white : AppColors.primary)
+                                    .background(selectedFilter == filter ? AppColors.primary : AppColors.primary.opacity(0.05), in: Capsule())
+                                    .overlay(Capsule().stroke(AppColors.primary.opacity(selectedFilter == filter ? 0 : 0.15), lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(selectedFilter == filter ? .isSelected : [])
+                        }
+                    }
+
+                    if history.isEmpty {
+                        ContentUnavailableView("Nenhum pagamento", systemImage: "receipt",
+                                               description: Text("Não há pagamentos neste filtro."))
+                    } else {
+                        ForEach(history) { payment in
+                            DemoPaymentRow(payment: payment)
+                        }
+                    }
                 }
             }
             .padding(.horizontal, 24)
@@ -44,6 +79,92 @@ struct PaymentsView: View {
         .scrollIndicators(.hidden)
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden()
+    }
+}
+
+private enum PaymentHistoryFilter: String, CaseIterable, Identifiable {
+    case all = "Todos"
+    case paid = "Pagos"
+    case scheduled = "Agendados"
+
+    var id: String { rawValue }
+
+    func includes(_ payment: DemoPayment) -> Bool {
+        switch self {
+        case .all: true
+        case .paid: !payment.pending
+        case .scheduled: payment.pending
+        }
+    }
+}
+
+private struct PaymentMonthSummary: View {
+    let totalCents: Int
+    let count: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Total pago em dezembro")
+                        .font(.system(size: 16, weight: .semibold))
+                    Text(Money.format(Money.amount(fromCents: totalCents)))
+                        .font(.system(size: 36, weight: .bold))
+                        .minimumScaleFactor(0.65)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "receipt")
+                    .font(.system(size: 25, weight: .light))
+                    .frame(width: 48, height: 48)
+                    .background(.white.opacity(0.15), in: Circle())
+                    .accessibilityHidden(true)
+            }
+            Label("\(count) pagamentos realizados", systemImage: "checkmark.circle")
+                .font(.system(size: 15))
+                .foregroundStyle(.white.opacity(0.90))
+        }
+        .foregroundStyle(.white)
+        .padding(24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppColors.primary, in: RoundedRectangle(cornerRadius: 22))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct NextDemoPayment: View {
+    let payment: DemoPayment
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "calendar")
+                .font(.system(size: 23))
+                .foregroundStyle(AppColors.primary)
+                .frame(width: 44, height: 44)
+                .background(AppColors.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Próximo pagamento")
+                    .font(.system(size: 14, weight: .bold))
+                Text("\(payment.name) · \(payment.date.replacingOccurrences(of: " 2026", with: ""))")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            Rectangle()
+                .fill(AppColors.primary.opacity(0.16))
+                .frame(width: 1, height: 28)
+            Text(Money.format(Money.amount(fromCents: payment.cents)))
+                .font(.system(size: 16, weight: .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .layoutPriority(1)
+        }
+        .foregroundStyle(AppColors.textPrimary)
+        .padding(16)
+        .frame(maxWidth: .infinity)
+        .background(AppColors.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 20))
+        .accessibilityElement(children: .combine)
     }
 }
 

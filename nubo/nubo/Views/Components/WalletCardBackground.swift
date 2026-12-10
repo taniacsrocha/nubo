@@ -80,3 +80,25 @@ private struct GeneratedWalletArtwork: View {
         }
     }
 }
+
+/// The opening Home card retains Nubo's original purple and line artwork.
+struct HomeDefaultCardBackground: View {
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .topLeading) {
+                AppColors.primary
+                Image("grafico_home")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: geometry.size.width * 0.63,
+                           height: geometry.size.width * 0.594)
+                    .opacity(0.55)
+                    .offset(x: geometry.size.width * 0.31, y: -4)
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height)
+            .clipped()
+        }
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+}
