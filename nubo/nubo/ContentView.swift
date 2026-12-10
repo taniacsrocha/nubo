@@ -5,7 +5,9 @@ struct ContentView: View {
 
     var body: some View {
         if hasStarted {
-            LoginView()
+            LoginView {
+                hasStarted = false
+            }
         } else {
             OnboardingView {
                 hasStarted = true

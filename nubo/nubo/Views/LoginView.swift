@@ -4,6 +4,11 @@ struct LoginView: View {
     @State private var viewModel = LoginViewModel()
     @State private var isWelcomePresented = false
     @State private var isRegisterPresented = false
+    let onSignOut: () -> Void
+
+    init(onSignOut: @escaping () -> Void = {}) {
+        self.onSignOut = onSignOut
+    }
 
     var body: some View {
         NavigationStack {
@@ -117,10 +122,10 @@ struct LoginView: View {
             .ignoresSafeArea(.container)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $isRegisterPresented) {
-                RegisterView()
+                RegisterView(onSignOut: onSignOut)
             }
             .navigationDestination(isPresented: $isWelcomePresented) {
-                HomeView()
+                HomeView(onSignOut: onSignOut)
             }
         }
         .statusBarHidden()
