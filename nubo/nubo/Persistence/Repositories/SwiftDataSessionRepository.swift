@@ -55,17 +55,25 @@ final class SwiftDataSessionRepository: SessionRepository {
 
     func updateProfile(_ profile: UserProfile) async throws -> UserProfile {
         let userID = try db.activeUserID()
-        guard let entity = try db.profile(id: userID) else {
+        guard profile.id == userID, let entity = try db.profile(id: userID) else {
             throw WalletDatabaseError.notFound("o perfil")
         }
 
         let name = profile.name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { throw WalletDatabaseError.invalidInput("Informe o nome.") }
 
+        let previous = entity.domain
         entity.name = name
         entity.email = profile.email
         entity.avatarData = profile.avatarData
-        try db.save()
+        do {
+            try db.save()
+        } catch {
+            entity.name = previous.name
+            entity.email = previous.email
+            entity.avatarData = previous.avatarData
+            throw error
+        }
         return entity.domain
     }
 
