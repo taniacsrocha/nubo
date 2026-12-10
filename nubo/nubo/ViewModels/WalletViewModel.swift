@@ -323,15 +323,18 @@ final class WalletViewModel {
         preferencesByCardID[cardID] ?? .defaults
     }
 
-    func updatePreferences(_ preferences: CardPreferences, for cardID: String) async {
+    @discardableResult
+    func updatePreferences(_ preferences: CardPreferences, for cardID: String) async -> Bool {
         let previousPreferences = self.preferences(for: cardID)
         preferencesByCardID[cardID] = preferences
 
         do {
             try await repository.savePreferences(preferences, for: cardID)
+            return true
         } catch {
             preferencesByCardID[cardID] = previousPreferences
             errorMessage = "Não foi possível salvar as configurações: \(error.localizedDescription)"
+            return false
         }
     }
 

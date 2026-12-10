@@ -72,6 +72,7 @@ struct WalletCardCarousel<CardContent: View>: View {
 
                                 cardContent(selectedIndex)
                                     .frame(width: width)
+                                    .contentShape(Rectangle())
                                     .offset(x: dragOffset)
                                     .allowsHitTesting(!isAnimating)
                                     .simultaneousGesture(
