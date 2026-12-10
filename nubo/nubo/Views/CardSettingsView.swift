@@ -10,6 +10,10 @@ struct CardSettingsView: View {
     @State private var isAddCardPresented = false
     @State private var pendingConfirmation: WalletCardConfirmation?
     @State private var cardConfirmation: WalletCardConfirmation?
+    @State private var requestNotice: CardRequestNotice?
+    @State private var detailCard: WalletCard?
+    @State private var pendingDeletionNotice = false
+    @State private var updatingBlockCardIDs: Set<String> = []
 
     private var selectedCards: [WalletCard] {
         viewModel.cards.filter { $0.isVirtual == (selectedCardType == .virtual) }
@@ -50,6 +54,9 @@ struct CardSettingsView: View {
     }
 
     var body: some View {
+        // Keep the collection captured by each carousel render immutable while
+        // SwiftUI removes the old view after deleting its selected card.
+        let carouselCards = selectedCards
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
@@ -86,15 +93,17 @@ struct CardSettingsView: View {
                 } else if let card = activeCard {
                     VStack(spacing: 18) {
                         WalletCardCarousel(
-                            cardCount: selectedCards.count,
+                            cardCount: carouselCards.count,
                             selectedIndex: carouselSelection,
                             showsPagination: false
                         ) { index in
-                            cardStack(for: selectedCards[index])
+                            cardStack(for: carouselCards[index])
                         }
-                        .id(selectedCards.map(\.id))
+                        .id(carouselCards.map(\.id))
 
-                        NavigationLink(destination: CardDetailsView(card: card, viewModel: viewModel)) {
+                        Button {
+                            detailCard = card
+                        } label: {
                             HStack(spacing: 12) {
                                 Text("Ver detalhes")
                                 Image(systemName: "arrow.right")
@@ -141,6 +150,7 @@ struct CardSettingsView: View {
                                 holderName: selectedCard?.name
                             ) {
                                 selectedCardType = .physical
+                                requestNotice = CardRequestNotice(isVirtual: confirmation.isVirtual)
                                 cardConfirmation = confirmation
                             }
                         }
@@ -171,6 +181,7 @@ struct CardSettingsView: View {
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
         }
+        .modifier(CardRequestNoticeModifier(notice: $requestNotice))
         .scrollIndicators(.hidden)
         .background(.white)
         .onAppear {
@@ -200,8 +211,19 @@ struct CardSettingsView: View {
             }
             .presentationDetents([.large])
         }
+        .navigationDestination(item: $detailCard) { card in
+            CardDetailsView(card: card, viewModel: viewModel) {
+                pendingDeletionNotice = true
+            }
+        }
+        .onChange(of: detailCard) { _, card in
+            if card == nil, pendingDeletionNotice {
+                pendingDeletionNotice = false
+                requestNotice = .deleted
+            }
+        }
         .navigationDestination(item: $cardConfirmation) { confirmation in
-            YourCardView(confirmation: confirmation)
+            YourCardView(confirmation: confirmation, requestNotice: $requestNotice)
         }
         .alert(item: $activeInfoAlert) { alert in
             Alert(
@@ -214,6 +236,7 @@ struct CardSettingsView: View {
 
     private func presentPendingConfirmation() {
         guard let pendingConfirmation else { return }
+        requestNotice = CardRequestNotice(isVirtual: pendingConfirmation.isVirtual)
         cardConfirmation = pendingConfirmation
         self.pendingConfirmation = nil
     }
@@ -366,8 +389,15 @@ struct CardSettingsView: View {
 
             Button {
                 var next = preferences
+                guard !updatingBlockCardIDs.contains(card.id) else { return }
                 next.isBlocked.toggle()
-                Task { await viewModel.updatePreferences(next, for: card.id) }
+                updatingBlockCardIDs.insert(card.id)
+                Task {
+                    defer { updatingBlockCardIDs.remove(card.id) }
+                    if await viewModel.updatePreferences(next, for: card.id) {
+                        requestNotice = CardRequestNotice(isBlocked: next.isBlocked)
+                    }
+                }
             } label: {
                 settingsRow(
                     title: preferences.isBlocked ? "Desbloquear cartão" : "Bloquear cartão",
@@ -380,6 +410,7 @@ struct CardSettingsView: View {
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 4)
+        .disabled(updatingBlockCardIDs.contains(card.id))
     }
 
     private func preferenceToggle(

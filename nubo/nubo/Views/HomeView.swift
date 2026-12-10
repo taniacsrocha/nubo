@@ -2,8 +2,10 @@ import SwiftUI
 
 struct HomeView: View {
     @State private var viewModel: WalletViewModel
+    @State private var userProfile = UserProfileViewModel(repository: AppDatabase.shared.repositories.session)
     @State private var selectedTab: HomeTab = .home
     @State private var isShowingPurchases = false
+    @State private var cardNotice: CardRequestNotice?
 
     @MainActor
     init(
@@ -41,6 +43,7 @@ struct HomeView: View {
                 case .home:
                     HomeDashboardView(
                         viewModel: viewModel,
+                        userProfile: userProfile,
                         onShowCards: { selectedTab = .cards },
                         onShowPurchases: { isShowingPurchases = true }
                     )
@@ -52,8 +55,9 @@ struct HomeView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            HomeTabBar(selection: $selectedTab, wallet: viewModel)
+            HomeTabBar(selection: $selectedTab, wallet: viewModel, userProfile: userProfile, onLimitSaved: { cardNotice = .limitUpdated })
         }
+        .modifier(CardRequestNoticeModifier(notice: $cardNotice))
         .background(.white)
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $isShowingPurchases) {
@@ -63,6 +67,7 @@ struct HomeView: View {
             )
         }
         .task {
+            await userProfile.load()
             if !viewModel.hasLoaded {
                 await viewModel.loadCards()
             }
@@ -92,6 +97,8 @@ private enum HomeTab {
 private struct HomeTabBar: View {
     @Binding var selection: HomeTab
     let wallet: WalletViewModel
+    let userProfile: UserProfileViewModel
+    let onLimitSaved: () -> Void
     private let iconSize: CGFloat = 24
 
     var body: some View {
@@ -105,7 +112,7 @@ private struct HomeTabBar: View {
                 tabButton(.home, image: "wallet-2", label: "Início")
                     .frame(maxWidth: .infinity)
                 NavigationLink {
-                    CardLimitView(wallet: wallet)
+                    CardLimitView(wallet: wallet, onLimitSaved: onLimitSaved)
                 } label: {
                     chartIcon
                         .frame(maxWidth: .infinity, minHeight: 44)
@@ -123,8 +130,21 @@ private struct HomeTabBar: View {
                     .foregroundStyle(.white)
                     .accessibilityHidden(true)
                     .frame(maxWidth: .infinity)
-                tabButton(.cards, image: "setting", label: "Configurações")
-                    .frame(maxWidth: .infinity)
+                NavigationLink {
+                    AccountSettingsView(userProfile: userProfile)
+                } label: {
+                    Image("setting")
+                        .resizable()
+                        .renderingMode(.template)
+                        .scaledToFit()
+                        .frame(width: iconSize * 28 / 26, height: iconSize * 28 / 26)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Configurações")
+                .frame(maxWidth: .infinity)
             }
             .frame(height: 44)
             .padding(.horizontal, 12)
@@ -211,6 +231,7 @@ private struct HomeTabBarNotch: Shape {
 
 private struct HomeDashboardView: View {
     let viewModel: WalletViewModel
+    let userProfile: UserProfileViewModel
     let onShowCards: () -> Void
     let onShowPurchases: () -> Void
 
@@ -245,23 +266,24 @@ private struct HomeDashboardView: View {
     }
 
     private var carouselSection: some View {
-        VStack(spacing: 10) {
-            if viewModel.cards.isEmpty {
+        let cards = viewModel.cards
+        return VStack(spacing: 10) {
+            if cards.isEmpty {
                 balanceCard(card: nil)
             } else {
                 WalletCardCarousel(
-                    cardCount: viewModel.cards.count,
+                    cardCount: cards.count,
                     selectedIndex: Binding(
                         get: { viewModel.selectedCardIndex },
                         set: { viewModel.selectedCardIndex = $0 }
                     )
                 ) { index in
                     balanceCard(
-                        card: viewModel.cards[index]
+                        card: cards[index]
                     )
                 }
                 // A new collection invalidates any in-flight transition, even after reordering.
-                .id(viewModel.cards.map(\.id))
+                .id(cards.map(\.id))
             }
 
         }
@@ -270,12 +292,7 @@ private struct HomeDashboardView: View {
     private func balanceCard(card: WalletCard?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Image("login_profile")
-                    .resizable()
-                    .renderingMode(.template)
-                    .scaledToFit()
-                    .foregroundStyle(AppColors.primary)
-                    .frame(width: 38, height: 38)
+                ProfileAvatarView(image: userProfile.avatar, size: 38)
                     .padding(3)
                     .background(.white, in: Circle())
 
@@ -283,7 +300,7 @@ private struct HomeDashboardView: View {
                     Text("Good afternoon")
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.68))
-                    Text(card?.name ?? (viewModel.isLoading ? "Carregando cartões…" : "Nenhum cartão cadastrado"))
+                    Text(userProfile.displayName)
                         .font(.headline.weight(.bold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
@@ -327,23 +344,8 @@ private struct HomeDashboardView: View {
         .padding(.top, 14)
         .padding(.bottom, 27)
         .background {
-            GeometryReader { geometry in
-                ZStack(alignment: .topLeading) {
-                    AppColors.primary
-                        .contentShape(Rectangle())
-                    Image("grafico_home")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(
-                            width: geometry.size.width * 0.63,
-                            height: geometry.size.width * 0.594
-                        )
-                        .opacity(0.55)
-                        .offset(x: geometry.size.width * 0.31, y: -4)
-                        .allowsHitTesting(false)
-                }
+            WalletCardBackground(cardID: card?.id ?? "empty-wallet")
                 .clipShape(RoundedRectangle(cornerRadius: 29))
-            }
         }
     }
 

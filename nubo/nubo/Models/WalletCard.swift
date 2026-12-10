@@ -27,6 +27,7 @@ struct WalletCard: Identifiable, Hashable, Sendable {
 }
 
 struct WalletCardConfirmation: Identifiable, Hashable, Sendable {
+    let card: WalletCard
     let id: String
     let bank: String
     let holderName: String
@@ -36,6 +37,7 @@ struct WalletCardConfirmation: Identifiable, Hashable, Sendable {
     let isVirtual: Bool
 
     init(card: WalletCard, fullNumber: String) {
+        self.card = card
         id = card.id
         bank = card.bank
         holderName = card.name

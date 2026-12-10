@@ -176,6 +176,12 @@ struct AddWalletCardSheet: View {
 
 struct YourCardView: View {
     let confirmation: WalletCardConfirmation
+    @Binding var requestNotice: CardRequestNotice?
+
+    init(confirmation: WalletCardConfirmation, requestNotice: Binding<CardRequestNotice?> = .constant(nil)) {
+        self.confirmation = confirmation
+        self._requestNotice = requestNotice
+    }
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -205,8 +211,10 @@ struct YourCardView: View {
 
                 Spacer(minLength: 32)
 
-                confirmationCard
-                    .frame(maxWidth: min(geometry.size.width - 48, 380))
+                WalletCardFlip(card: confirmation.card, aspectRatio: 0.65) {
+                    confirmationCard
+                }
+                    .frame(maxWidth: min(geometry.size.width * 0.60, 280))
                     .padding(.horizontal, 24)
 
                 Spacer(minLength: 36)
@@ -224,6 +232,7 @@ struct YourCardView: View {
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
         }
+        .modifier(CardRequestNoticeModifier(notice: $requestNotice))
         .background(.white)
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden()
@@ -232,11 +241,13 @@ struct YourCardView: View {
     private var confirmationCard: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(confirmation.bank)
-                .font(.system(size: 19, weight: .bold))
+                .font(.system(size: 15, weight: .bold))
 
             HStack {
-                ConfirmationChip()
-                    .frame(width: 58, height: 42)
+                Image("settings_chip")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 42, height: 38)
                 Spacer()
                 Image("contactless")
                     .resizable()
@@ -258,9 +269,9 @@ struct YourCardView: View {
             HStack(alignment: .bottom, spacing: 8) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Nome titular")
-                        .font(.system(size: 10))
+                        .font(.system(size: 8))
                     Text(confirmation.holderName)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 10, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -268,45 +279,40 @@ struct YourCardView: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Data expiração")
-                        .font(.system(size: 10))
+                        .font(.system(size: 8))
                     Text(confirmation.expiry)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 10, weight: .semibold))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                Text(CardBrand(rawValue: confirmation.brand.lowercased())?.displayName.uppercased() ?? confirmation.brand.uppercased())
-                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                if confirmation.brand.lowercased() == "mastercard" {
+                    Image("mastercard_logo")
+                        .resizable()
+                        .renderingMode(.template)
+                        .scaledToFit()
+                        .frame(width: 40, height: 28)
+                } else if confirmation.brand.lowercased() == "visa" {
+                    Image("settings_visa")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 40, height: 28)
+                } else {
+                    Text(confirmation.brand.uppercased())
+                        .font(.system(size: 12, weight: .heavy))
+                }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 16)
-            .background(.white.opacity(0.18))
+            .background(.black.opacity(0.45))
             .padding(.horizontal, -20)
             .padding(.bottom, -20)
         }
         .foregroundStyle(.white)
         .padding(20)
         .background {
-            RoundedRectangle(cornerRadius: 30)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color(red: 0.55, green: 0.02, blue: 0.89),
-                            Color(red: 0.43, green: 0.08, blue: 0.77),
-                            Color(red: 0.05, green: 0.65, blue: 0.72)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .overlay(alignment: .center) {
-                    Circle()
-                        .fill(.white.opacity(0.09))
-                        .frame(width: 260)
-                        .offset(x: 120, y: 30)
-                        .clipped()
-                }
+            WalletCardBackground(cardID: confirmation.id)
         }
-        .aspectRatio(0.68, contentMode: .fit)
+        .aspectRatio(0.65, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: 30))
         .shadow(color: AppColors.primary.opacity(0.22), radius: 16, x: 0, y: 10)
     }

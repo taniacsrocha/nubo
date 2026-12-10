@@ -2,14 +2,17 @@ import SwiftUI
 
 struct CardLimitView: View {
     @State private var viewModel: CardLimitViewModel
+    private let onLimitSaved: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(wallet: WalletViewModel) {
+    init(wallet: WalletViewModel, onLimitSaved: @escaping () -> Void = {}) {
+        self.onLimitSaved = onLimitSaved
         _viewModel = State(initialValue: CardLimitViewModel(wallet: wallet))
     }
 
     var body: some View {
+        let cards = viewModel.wallet.cards
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 Button {
@@ -66,20 +69,20 @@ struct CardLimitView: View {
                     .padding(.leading, 10)
                     .padding(.top, 4)
 
-                if viewModel.wallet.cards.isEmpty {
+                if cards.isEmpty {
                     ContentUnavailableView("Nenhum cartão cadastrado", systemImage: "creditcard")
                 } else {
                     WalletCardCarousel(
-                        cardCount: viewModel.wallet.cards.count,
+                        cardCount: cards.count,
                         selectedIndex: Binding(
                             get: { viewModel.wallet.selectedCardIndex },
                             set: { viewModel.wallet.selectedCardIndex = $0 }
                         ),
                         showsPagination: false
                     ) { index in
-                        limitCard(viewModel.wallet.cards[index])
+                        limitCard(cards[index])
                     }
-                    .id(viewModel.wallet.cards.map(\.id))
+                    .id(cards.map(\.id))
 
                     HStack {
                         Text("Limite atual: \(formatted(viewModel.availableCents))")
@@ -107,7 +110,10 @@ struct CardLimitView: View {
                     Spacer(minLength: 32)
                     Button {
                         Task {
-                            if await viewModel.save() { dismiss() }
+                            if await viewModel.save() {
+                                onLimitSaved()
+                                dismiss()
+                            }
                         }
                     } label: {
                         Text(viewModel.isSaving ? "Salvando…" : "Salvar")

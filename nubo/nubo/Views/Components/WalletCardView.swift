@@ -4,16 +4,18 @@ struct WalletCardView: View {
     let card: WalletCard
     let usesSettingsArtwork: Bool
     let usesLimitArtwork: Bool
+    let backgroundImageName: String?
 
-    init(card: WalletCard, usesSettingsArtwork: Bool = false, usesLimitArtwork: Bool = false) {
+    init(card: WalletCard, usesSettingsArtwork: Bool = false, usesLimitArtwork: Bool = false, backgroundImageName: String? = nil) {
         self.card = card
         self.usesSettingsArtwork = usesSettingsArtwork
         self.usesLimitArtwork = usesLimitArtwork
+        self.backgroundImageName = backgroundImageName
     }
 
     var body: some View {
-        if usesSettingsArtwork || usesLimitArtwork {
-            SettingsWalletCardArtwork(card: card, usesLimitArtwork: usesLimitArtwork)
+        if usesSettingsArtwork || usesLimitArtwork || backgroundImageName != nil {
+            SettingsWalletCardArtwork(card: card, usesLimitArtwork: usesLimitArtwork, backgroundImageName: backgroundImageName)
         } else {
             standardCard
         }
@@ -21,23 +23,7 @@ struct WalletCardView: View {
 
     private var standardCard: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 24)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color(red: 0.55, green: 0.17, blue: 0.96),
-                            Color(red: 0.48, green: 0.16, blue: 0.91)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-
-            CardArtworkPattern()
-                .stroke(.white.opacity(0.28), style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                .padding(.horizontal, -12)
-                .padding(.top, -24)
-                .accessibilityHidden(true)
+            WalletCardBackground(cardID: card.id)
 
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
@@ -166,46 +152,32 @@ private struct CardArtworkPattern: Shape {
 private struct SettingsWalletCardArtwork: View {
     let card: WalletCard
     let usesLimitArtwork: Bool
+    let backgroundImageName: String?
 
     var body: some View {
         GeometryReader { geometry in
             let scale = geometry.size.width / 305
 
             ZStack(alignment: .topLeading) {
-                if usesLimitArtwork {
-                    Image("limit_card_background")
-                        .resizable()
-                        .frame(width: geometry.size.width, height: geometry.size.height)
-                        .accessibilityHidden(true)
-                } else {
-                    Color(red: 0.59, green: 0.20, blue: 1)
-                }
-
-                Image("settings_card_artwork")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 198 * scale, height: geometry.size.height, alignment: .topTrailing)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .opacity(usesLimitArtwork ? 0 : 1)
-                    .accessibilityHidden(true)
+                WalletCardBackground(cardID: card.id)
 
                 // The artwork continues behind the translucent footer asset.
                 Image("settings_card_footer")
                     .resizable()
-                    .saturation(usesLimitArtwork ? 0 : 1)
+                    .saturation(0)
                     .frame(height: 56 * scale)
                     .frame(maxHeight: .infinity, alignment: .bottom)
                     .accessibilityHidden(true)
 
                 Text(card.bank)
                     .font(.system(size: 14 * scale, weight: .bold))
-                    .offset(x: 12 * scale, y: 18 * scale)
+                    .offset(x: (backgroundImageName == nil ? 12 : 24) * scale, y: (backgroundImageName == nil ? 18 : 28) * scale)
 
                 Image("settings_chip")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 41 * scale, height: 36 * scale)
-                    .offset(x: 16 * scale, y: 67 * scale)
+                    .offset(x: (backgroundImageName == nil ? 16 : 31) * scale, y: 67 * scale)
                     .accessibilityHidden(true)
 
                 Image("contactless")
@@ -221,7 +193,7 @@ private struct SettingsWalletCardArtwork: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
                     .frame(width: 279 * scale, alignment: .leading)
-                    .offset(x: 12 * scale, y: 121 * scale)
+                    .offset(x: (backgroundImageName == nil ? 12 : 24) * scale, y: (backgroundImageName == nil ? 121 : 129) * scale)
 
                 HStack(alignment: .bottom, spacing: 10 * scale) {
                     VStack(alignment: .leading, spacing: 12 * scale) {
