@@ -9,14 +9,17 @@ struct HomeView: View {
     @State private var isShowingPayments = false
     @State private var isShowingIncome = false
     @State private var cardNotice: CardRequestNotice?
+    private let onSignOut: () -> Void
 
     @MainActor
     init(
         repository: (any WalletCardRepository)? = nil,
         cardManagingRepository: (any WalletCardManaging)? = nil,
         transactionRepository: (any TransactionRepository)? = nil,
-        cardRequestRepository: (any CardRequestRepository)? = nil
+        cardRequestRepository: (any CardRequestRepository)? = nil,
+        onSignOut: @escaping () -> Void = {}
     ) {
+        self.onSignOut = onSignOut
         if let repository {
             _viewModel = State(initialValue: WalletViewModel(
                 repository: repository,
@@ -61,7 +64,7 @@ struct HomeView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            HomeTabBar(selection: $selectedTab, wallet: viewModel, userProfile: userProfile, onLimitSaved: { cardNotice = .limitUpdated }, onShowTransactions: { isShowingPurchases = true })
+            HomeTabBar(selection: $selectedTab, wallet: viewModel, userProfile: userProfile, onLimitSaved: { cardNotice = .limitUpdated }, onShowTransactions: { isShowingPurchases = true }, onSignOut: onSignOut)
         }
         .modifier(CardRequestNoticeModifier(notice: $cardNotice))
         .background(.white)
@@ -115,6 +118,7 @@ private struct HomeTabBar: View {
     let userProfile: UserProfileViewModel
     let onLimitSaved: () -> Void
     let onShowTransactions: () -> Void
+    let onSignOut: () -> Void
     private let iconSize: CGFloat = 24
 
     var body: some View {
@@ -152,7 +156,7 @@ private struct HomeTabBar: View {
                 .accessibilityLabel("Transações")
                 .frame(maxWidth: .infinity)
                 NavigationLink {
-                    AccountSettingsView(userProfile: userProfile)
+                    AccountSettingsView(userProfile: userProfile, onSignOut: onSignOut)
                 } label: {
                     Image("setting")
                         .resizable()

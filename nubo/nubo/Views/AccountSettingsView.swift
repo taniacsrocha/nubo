@@ -1,11 +1,21 @@
 import SwiftUI
 import PhotosUI
+import FirebaseAuth
+import GoogleSignIn
 
 struct AccountSettingsView: View {
     let userProfile: UserProfileViewModel
+    let onSignOut: () -> Void
     @State private var selectedPhoto: PhotosPickerItem?
     @Environment(\.dismiss) private var dismiss
     @State private var selectedSummary: SettingsSummary?
+    @State private var isSigningOut = false
+    @State private var signOutError: String?
+
+    init(userProfile: UserProfileViewModel, onSignOut: @escaping () -> Void = {}) {
+        self.userProfile = userProfile
+        self.onSignOut = onSignOut
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -99,9 +109,41 @@ struct AccountSettingsView: View {
             Text(userProfile.errorMessage ?? "")
         }
         .sheet(item: $selectedSummary) { summary in
-            SettingsSummarySheet(summary: summary) { selectedSummary = nil }
+            SettingsSummarySheet(
+                summary: summary,
+                isSigningOut: isSigningOut,
+                onClose: { selectedSummary = nil },
+                onSignOut: summary.id == "signout" ? { signOut() } : nil
+            )
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
+        }
+        .alert("Não foi possível sair", isPresented: Binding(
+            get: { signOutError != nil },
+            set: { if !$0 { signOutError = nil } }
+        )) {
+            Button("OK", role: .cancel) { signOutError = nil }
+        } message: {
+            Text(signOutError ?? "")
+        }
+    }
+
+    private func signOut() {
+        guard !isSigningOut else { return }
+        isSigningOut = true
+
+        Task { @MainActor in
+            do {
+                try await AppDatabase.shared.repositories.session.signOut()
+                try? Auth.auth().signOut()
+                GIDSignIn.sharedInstance.signOut()
+                isSigningOut = false
+                selectedSummary = nil
+                onSignOut()
+            } catch {
+                isSigningOut = false
+                signOutError = error.localizedDescription
+            }
         }
     }
 
@@ -190,7 +232,9 @@ private struct SettingsOptionRow: View {
 
 private struct SettingsSummarySheet: View {
     let summary: SettingsSummary
+    let isSigningOut: Bool
     let onClose: () -> Void
+    let onSignOut: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -215,11 +259,36 @@ private struct SettingsSummarySheet: View {
                 .foregroundStyle(AppColors.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            Button("Entendi", action: onClose)
-                .font(.headline)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background(AppColors.primary, in: Capsule())
+            if let onSignOut {
+                VStack(spacing: 10) {
+                    Button {
+                        onSignOut()
+                    } label: {
+                        HStack {
+                            if isSigningOut {
+                                ProgressView().tint(.white)
+                            }
+                            Text(isSigningOut ? "Saindo..." : "Confirmar saída")
+                        }
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(AppColors.primary, in: Capsule())
+                    }
+                    .disabled(isSigningOut)
+
+                    Button("Cancelar", action: onClose)
+                        .font(.headline)
+                        .foregroundStyle(AppColors.primary)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                }
+            } else {
+                Button("Entendi", action: onClose)
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(AppColors.primary, in: Capsule())
+            }
         }
         .padding(28)
         .padding(.top, 12)
@@ -263,7 +332,7 @@ private struct SettingsSummary: Identifiable {
     static let name = SettingsSummary(id: "name", title: "Nome do perfil",
                                      message: "Nome: Italo Rocha\nNome de exibição: Italo\nEstas informações são fictícias e não alteram seu cadastro.")
     static let signOut = SettingsSummary(id: "signout", title: "Sair",
-                                        message: "Esta é uma demonstração da opção de saída. Sua sessão atual permanece conectada.")
+                                        message: "Deseja encerrar sua sessão atual? Você voltará para a tela inicial do Nubo.")
 }
 
 #Preview {

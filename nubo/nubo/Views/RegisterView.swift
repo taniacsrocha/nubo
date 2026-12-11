@@ -8,6 +8,11 @@ struct RegisterView: View {
     @State private var password = ""
     @State private var isPasswordVisible = false
     @State private var isHomePresented = false
+    let onSignOut: () -> Void
+
+    init(onSignOut: @escaping () -> Void = {}) {
+        self.onSignOut = onSignOut
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -119,7 +124,7 @@ struct RegisterView: View {
         .navigationBarBackButtonHidden()
         .statusBarHidden()
         .navigationDestination(isPresented: $isHomePresented) {
-            HomeView()
+            HomeView(onSignOut: onSignOut)
         }
         .alert("Nubo", isPresented: $viewModel.isAlertPresented) {
             Button("OK", role: .cancel) { }
