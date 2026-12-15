@@ -267,10 +267,10 @@ private struct HomeDashboardView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 HStack(spacing: 9) {
-                    Text("Wallet")
+                    Text("Nubo")
                         .font(.system(size: 30, weight: .bold))
                         .foregroundStyle(Color(red: 0.075, green: 0.004, blue: 0.22))
-                    Text("Active")
+                    Text("Wallet")
                         .font(.system(size: 25, weight: .semibold))
                         .foregroundStyle(.gray.opacity(0.55))
                 }
@@ -319,15 +319,17 @@ private struct HomeDashboardView: View {
 
     private func balanceCard(card: WalletCard?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
+            HStack(alignment: .top, spacing: 10) {
                 ProfileAvatarView(image: userProfile.avatar, size: 38)
                     .padding(3)
                     .background(.white, in: Circle())
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Good afternoon")
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.68))
+                    TimelineView(.periodic(from: .now, by: 60)) { context in
+                        Text(BrasiliaGreeting.message(at: context.date))
+                            .font(.subheadline)
+                            .foregroundStyle(.white.opacity(0.8))
+                    }
                     Text(userProfile.displayName)
                         .font(.headline.weight(.bold))
                         .foregroundStyle(.white)
@@ -338,11 +340,21 @@ private struct HomeDashboardView: View {
                         .foregroundStyle(.white.opacity(0.78))
                         .lineLimit(1)
                         .accessibilityHidden(card == nil)
+                    if let card {
+                        Text(WalletCardAppearance(cardID: card.id).productName)
+                            .font(.subheadline.weight(.semibold))
+                            .italic()
+                            .foregroundStyle(.white)
+                    }
                 }
-                Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
 
+                if let card {
+                    HomeCardBrand(brand: card.type, displayName: card.displayBrand)
+                        .frame(width: 58, height: 32, alignment: .topTrailing)
+                }
             }
-            .padding(.bottom, 50)
+            .padding(.bottom, 24)
             .allowsHitTesting(false)
 
             Text("Limite do cartão")
@@ -359,6 +371,12 @@ private struct HomeDashboardView: View {
             .padding(.top, 8)
             .foregroundStyle(.white)
             .allowsHitTesting(false)
+
+            if let card {
+                HomeCreditUsageBar(fraction: viewModel.creditUsageFraction(for: card))
+                    .id(card.id)
+                    .padding(.top, 18)
+            }
 
             HStack(spacing: 0) {
                 quickAction("Transferências", image: "transferencias", onTap: onShowIncome)
@@ -454,6 +472,93 @@ private struct HomeDashboardView: View {
             }
         }
         .padding(.top, 2)
+    }
+}
+
+// Brasília time is independent of the device's selected time zone.
+nonisolated enum BrasiliaGreeting {
+    static func message(at date: Date) -> LocalizedStringResource {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/Sao_Paulo") ?? .gmt
+        switch calendar.component(.hour, from: date) {
+        case 5..<12: return "Bom dia"
+        case 12..<18: return "Boa tarde"
+        default: return "Boa noite"
+        }
+    }
+}
+
+private struct HomeCardBrand: View {
+    let brand: String
+    let displayName: String
+
+    var body: some View {
+        Group {
+            switch brand.lowercased() {
+            case "visa":
+                Image("visa_logo")
+                    .resizable()
+                    .renderingMode(.template)
+                    .scaledToFit()
+                    .foregroundStyle(.white)
+            case "mastercard":
+                Image("mastercard_logo")
+                    .resizable()
+                    .renderingMode(.template)
+                    .scaledToFit()
+                    .foregroundStyle(.white)
+            default:
+                Text(displayName)
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.trailing)
+            }
+        }
+        .accessibilityLabel(displayName)
+    }
+}
+
+private struct HomeCreditUsageBar: View {
+    let fraction: Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var displayedFraction = 0.0
+
+    private var percentage: String {
+        fraction.formatted(.percent.precision(.fractionLength(0)).locale(Locale(identifier: "pt_BR")))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            GeometryReader { geometry in
+                Capsule()
+                    .fill(.white.opacity(0.3))
+                    .overlay(alignment: .leading) {
+                        Capsule()
+                            .fill(.white)
+                            .frame(width: geometry.size.width * displayedFraction)
+                    }
+            }
+            .frame(height: 8)
+            .accessibilityHidden(true)
+
+            Text("\(percentage) do limite utilizado")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.white)
+        }
+        .accessibilityElement(children: .combine)
+        .task {
+            await Task.yield()
+            updateProgress()
+        }
+        .onChange(of: fraction) { _, _ in
+            updateProgress()
+        }
+    }
+
+    private func updateProgress() {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.7)) {
+            displayedFraction = fraction
+        }
     }
 }
 
