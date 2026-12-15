@@ -7,6 +7,7 @@ struct CardRequestNotice: Identifiable, Equatable {
 
     private enum Event: Equatable {
         case created(isVirtual: Bool)
+        case registered
         case blocked(Bool)
         case deleted
         case limitUpdated
@@ -14,6 +15,8 @@ struct CardRequestNotice: Identifiable, Equatable {
 
     init(isVirtual: Bool) { event = .created(isVirtual: isVirtual) }
     init(isBlocked: Bool) { event = .blocked(isBlocked) }
+
+    static var registered: CardRequestNotice { CardRequestNotice(event: .registered) }
 
     static var deleted: CardRequestNotice { CardRequestNotice(event: .deleted) }
 
@@ -23,6 +26,9 @@ struct CardRequestNotice: Identifiable, Equatable {
 
     var subtitle: String {
         switch event {
+        case .created(let isVirtual):
+            isVirtual ? "‘Criação de cartão virtual’" : "‘Solicitação de cartão físico’"
+        case .registered: "‘Cadastro de cartão’"
         case .deleted: "‘Exclusão de cartão’"
         case .limitUpdated: "‘Limite de crédito’"
         default: "‘Bloqueio de cartão’"
@@ -33,6 +39,8 @@ struct CardRequestNotice: Identifiable, Equatable {
         switch event {
         case .created(let isVirtual):
             isVirtual ? "Cartão virtual criado com sucesso!" : "Cartão físico solicitado com sucesso!"
+        case .registered:
+            "Cartão cadastrado com sucesso!"
         case .blocked(let isBlocked):
             isBlocked ? "Cartão bloqueado com sucesso!" : "Cartão desbloqueado com sucesso!"
         case .deleted:

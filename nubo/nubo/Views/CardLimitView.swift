@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CardLimitView: View {
     @State private var viewModel: CardLimitViewModel
+    @Namespace private var cardAnimation
     private let onLimitSaved: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -72,17 +73,15 @@ struct CardLimitView: View {
                 if cards.isEmpty {
                     ContentUnavailableView("Nenhum cartão cadastrado", systemImage: "creditcard")
                 } else {
-                    WalletCardCarousel(
-                        cardCount: cards.count,
+                    InteractiveWalletCardStack(
+                        cards: cards,
                         selectedIndex: Binding(
                             get: { viewModel.wallet.selectedCardIndex },
                             set: { viewModel.wallet.selectedCardIndex = $0 }
                         ),
-                        showsPagination: false
-                    ) { index in
-                        limitCard(cards[index])
-                    }
-                    .id(cards.map(\.id))
+                        animationNamespace: cardAnimation,
+                        usesLimitArtwork: true
+                    )
 
                     HStack {
                         Text("Limite atual: \(formatted(viewModel.availableCents))")
@@ -183,22 +182,6 @@ struct CardLimitView: View {
             }
         }
         .padding(.horizontal, 14)
-    }
-
-    private func limitCard(_ card: WalletCard) -> some View {
-        ZStack(alignment: .top) {
-            RoundedRectangle(cornerRadius: 28)
-                .fill(Color(white: 0.43))
-                .scaleEffect(x: 0.84, y: 1)
-                .offset(y: -26)
-            RoundedRectangle(cornerRadius: 28)
-                .fill(Color(white: 0.55))
-                .scaleEffect(x: 0.93, y: 1)
-                .offset(y: -13)
-            WalletCardView(card: card, usesLimitArtwork: true)
-        }
-        .padding(.top, 28)
-        .padding(.bottom, 8)
     }
 
     private func formatted(_ cents: Int) -> String {

@@ -160,6 +160,11 @@ final class WalletViewModel {
     private(set) var isLoading = false
     private(set) var isSavingCard = false
     private(set) var isRequestingPhysicalCard = false
+    private(set) var isCreatingVirtualCard = false
+
+    var isRequestingCard: Bool {
+        isRequestingPhysicalCard || isCreatingVirtualCard
+    }
     private(set) var hasLoaded = false
     var errorMessage: String?
 
@@ -226,6 +231,11 @@ final class WalletViewModel {
             .reduce(0) { $0 + Money.cents(from: $1.amount) }
     }
 
+    func creditUsageFraction(for card: WalletCard) -> Double {
+        guard card.creditLimitCents > 0 else { return 0 }
+        return min(max(Double(usedCreditCents(for: card.id)) / Double(card.creditLimitCents), 0), 1)
+    }
+
     func updateCreditLimit(_ cents: Int, for cardID: String) async -> Bool {
         guard let manager = (repository as? any WalletCardLimitManaging)
             ?? (cardManagingRepository as? any WalletCardLimitManaging) else {
@@ -268,6 +278,30 @@ final class WalletViewModel {
         }
     }
 
+    func requestVirtualCard(brand: CardBrand, holderName: String?) async -> WalletCardConfirmation? {
+        guard !isRequestingCard else { return nil }
+        isCreatingVirtualCard = true
+        errorMessage = nil
+        defer { isCreatingVirtualCard = false }
+
+        do {
+            let generatedCards = try await CardGeneratorAPI.fetchCards(for: brand)
+            guard let generatedCard = generatedCards.first,
+                  let draft = NewWalletCard(
+                    generated: generatedCard,
+                    holderName: holderName,
+                    isVirtual: true
+                  ) else {
+                throw WalletDatabaseError.invalidInput("A API não retornou um cartão virtual válido.")
+            }
+            guard let card = await addCard(draft) else { return nil }
+            return WalletCardConfirmation(card: card, fullNumber: generatedCard.number)
+        } catch {
+            errorMessage = "Não foi possível criar o cartão virtual: \(error.localizedDescription)"
+            return nil
+        }
+    }
+
     func requestPhysicalCard(brand: CardBrand, holderName: String?) async -> WalletCardConfirmation? {
         guard let cardRequestRepository else {
             errorMessage = "A solicitação de cartão não está configurada."
@@ -277,7 +311,7 @@ final class WalletViewModel {
             errorMessage = "O cadastro de cartões não está configurado."
             return nil
         }
-        guard !isRequestingPhysicalCard else { return nil }
+        guard !isRequestingCard else { return nil }
 
         isRequestingPhysicalCard = true
         errorMessage = nil

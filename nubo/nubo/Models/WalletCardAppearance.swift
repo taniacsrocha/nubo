@@ -15,6 +15,15 @@ nonisolated struct WalletCardAppearance: Equatable {
 
     var style: Int { Int(seed % 8) }
 
+    // The random, persisted card ID assigns a category once and keeps it stable.
+    var productName: String {
+        switch seed % 3 {
+        case 0: "Nubo Platinum"
+        case 1: "Nubo Black"
+        default: "Nubo Infinite"
+        }
+    }
+
     func fraction(_ index: Int) -> Double {
         var value = seed &+ UInt64(index) &* 0x9E3779B97F4A7C15
         value = (value ^ (value >> 30)) &* 0xBF58476D1CE4E5B9
