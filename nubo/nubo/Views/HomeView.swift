@@ -119,7 +119,16 @@ private struct HomeTabBar: View {
     let onLimitSaved: () -> Void
     let onShowTransactions: () -> Void
     let onSignOut: () -> Void
+
+    @State private var highlightedIndex: Int?
+    @Namespace private var tabAnimation
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     private let iconSize: CGFloat = 24
+
+    private var selectionAnimation: Animation? {
+        reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.75)
+    }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -129,46 +138,58 @@ private struct HomeTabBar: View {
                 .frame(height: 18)
 
             HStack(alignment: .center) {
-                tabButton(.home, image: "wallet-2", label: "Início")
-                    .frame(maxWidth: .infinity)
+                Button {
+                    highlight(0)
+                    selection = .home
+                } label: {
+                    tabIcon(index: 0) {
+                        assetIcon("wallet-2", size: iconSize * 28 / 24)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Início")
+                .accessibilityAddTraits(highlightedIndex == 0 ? .isSelected : [])
+                .frame(maxWidth: .infinity)
+
                 NavigationLink {
                     CardLimitView(wallet: wallet, onLimitSaved: onLimitSaved)
                 } label: {
-                    chartIcon
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
+                    tabIcon(index: 1) {
+                        chartIcon
+                    }
                 }
+                .simultaneousGesture(TapGesture().onEnded { highlight(1) })
                 .buttonStyle(.plain)
                 .accessibilityLabel("Status renda e limite do cartão")
+                .accessibilityAddTraits(highlightedIndex == 1 ? .isSelected : [])
                 .frame(maxWidth: .infinity)
+
                 Color.clear.frame(maxWidth: .infinity)
-                Button(action: onShowTransactions) {
-                    Image("currency_exchange")
-                        .resizable()
-                        .renderingMode(.template)
-                        .scaledToFit()
-                        .frame(width: iconSize, height: iconSize)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
+
+                Button {
+                    highlight(3)
+                    onShowTransactions()
+                } label: {
+                    tabIcon(index: 3) {
+                        assetIcon("currency_exchange", size: iconSize)
+                    }
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Transações")
+                .accessibilityAddTraits(highlightedIndex == 3 ? .isSelected : [])
                 .frame(maxWidth: .infinity)
+
                 NavigationLink {
                     AccountSettingsView(userProfile: userProfile, onSignOut: onSignOut)
                 } label: {
-                    Image("setting")
-                        .resizable()
-                        .renderingMode(.template)
-                        .scaledToFit()
-                        .frame(width: iconSize * 28 / 26, height: iconSize * 28 / 26)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
+                    tabIcon(index: 4) {
+                        assetIcon("setting", size: iconSize * 28 / 26)
+                    }
                 }
+                .simultaneousGesture(TapGesture().onEnded { highlight(4) })
                 .buttonStyle(.plain)
                 .accessibilityLabel("Configurações")
+                .accessibilityAddTraits(highlightedIndex == 4 ? .isSelected : [])
                 .frame(maxWidth: .infinity)
             }
             .frame(height: 44)
@@ -176,45 +197,65 @@ private struct HomeTabBar: View {
             .padding(.top, 11)
 
             Button {
+                highlight(2)
                 selection = .cards
             } label: {
-                Image("payment")
-                    .resizable()
-                    .renderingMode(.template)
-                    .scaledToFit()
-                    .frame(width: iconSize, height: iconSize)
-                    .foregroundStyle(.white)
-                    .frame(width: 52, height: 52)
-                    .background(AppColors.primary, in: Circle())
-                    .overlay(Circle().stroke(Color(red: 0.72, green: 0.16, blue: 0.95), lineWidth: 1.5))
+                tabIcon(index: 2) {
+                    assetIcon("payment", size: iconSize)
+                }
+                .frame(width: 52, height: 52)
+                .background(AppColors.primary, in: Circle())
+                .overlay(Circle().stroke(Color(red: 0.72, green: 0.16, blue: 0.95), lineWidth: 1.5))
             }
             .buttonStyle(.plain)
             .offset(y: -16)
             .accessibilityLabel("Meus cartões")
+            .accessibilityAddTraits(highlightedIndex == 2 ? .isSelected : [])
         }
         .frame(height: 48)
         .background(AppColors.primary.ignoresSafeArea(edges: .bottom))
+        .onAppear {
+            // Restore the visible tab after a pushed screen is dismissed.
+            // Keep the initial menu unselected until the first interaction.
+            if highlightedIndex != nil {
+                highlight(selection == .home ? 0 : 2)
+            }
+        }
+        .onChange(of: selection) { _, tab in
+            highlight(tab == .home ? 0 : 2)
+        }
     }
 
-    private func tabButton(_ tab: HomeTab, image: String, label: String) -> some View {
-        Button {
-            selection = tab
-        } label: {
-            Image(image)
-                .resizable()
-                .renderingMode(.template)
-                .scaledToFit()
-                // Normalize transparent asset margins against the central card icon.
-                .frame(
-                    width: iconSize * (image == "wallet-2" ? 28.0 / 24.0 : 28.0 / 26.0),
-                    height: iconSize * (image == "wallet-2" ? 28.0 / 24.0 : 28.0 / 26.0)
-                )
-                .frame(width: iconSize, height: iconSize)
-                .foregroundStyle(.white)
-                .contentShape(Rectangle())
+    private func highlight(_ index: Int) {
+        withAnimation(selectionAnimation) {
+            highlightedIndex = index
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
+    }
+
+    private func tabIcon<Icon: View>(
+        index: Int,
+        @ViewBuilder icon: () -> Icon
+    ) -> some View {
+        ZStack {
+            if highlightedIndex == index {
+                Circle()
+                    .fill(.white)
+                    .matchedGeometryEffect(id: "selectedTabIndicator", in: tabAnimation)
+            }
+            icon()
+                .foregroundStyle(highlightedIndex == index ? AppColors.primary : .white)
+        }
+        .frame(width: 44, height: 44)
+        .contentShape(Circle())
+    }
+
+    private func assetIcon(_ image: String, size: CGFloat) -> some View {
+        Image(image)
+            .resizable()
+            .renderingMode(.template)
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .frame(width: iconSize, height: iconSize)
     }
 
     private var chartIcon: some View {
@@ -223,11 +264,10 @@ private struct HomeTabBar: View {
             Capsule().frame(width: 3, height: 13)
             Capsule().frame(width: 3, height: 9)
         }
-        .foregroundStyle(.white)
         .frame(width: iconSize, height: iconSize)
         .overlay {
             RoundedRectangle(cornerRadius: 7)
-                .stroke(.white, lineWidth: 1.8)
+                .stroke(lineWidth: 1.8)
                 .frame(width: 20, height: 22)
         }
         .scaleEffect(iconSize / 22)
