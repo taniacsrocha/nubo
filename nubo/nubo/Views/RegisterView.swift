@@ -190,6 +190,7 @@ private struct RegisterInputField: View {
                     TextField(title, text: $text)
                 }
             }
+            .textFieldStyle(.plain)
             .textContentType(contentType)
             .keyboardType(keyboardType)
             .textInputAutocapitalization(contentType == .name ? .words : .never)
@@ -197,6 +198,7 @@ private struct RegisterInputField: View {
             .font(.system(size: 12 * scale))
             .foregroundStyle(Color(white: 0.35))
             .tint(AppColors.primary)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             if isPassword {
                 Button(action: togglePasswordVisibility) {

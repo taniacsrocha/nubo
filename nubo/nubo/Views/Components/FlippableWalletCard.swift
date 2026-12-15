@@ -4,8 +4,8 @@ struct FlippableWalletCard: View {
     let card: WalletCard
 
     var body: some View {
-        WalletCardFlip(card: card, aspectRatio: 305.0 / 220.0) {
-            WalletCardView(card: card, backgroundImageName: "details_card_background")
+        WalletCardFlip(card: card, aspectRatio: WalletCardView.aspectRatio) {
+            WalletCardView(card: card)
         }
     }
 }

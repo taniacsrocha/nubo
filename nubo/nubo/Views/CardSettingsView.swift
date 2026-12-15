@@ -326,7 +326,7 @@ struct CardSettingsView: View {
                 .scaleEffect(x: 0.92, y: 1)
                 .offset(y: -14)
 
-            WalletCardView(card: card, usesSettingsArtwork: true)
+            WalletCardView(card: card)
         }
         .padding(.horizontal, 14)
         .padding(.top, 28)

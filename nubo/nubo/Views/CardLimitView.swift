@@ -195,7 +195,7 @@ struct CardLimitView: View {
                 .fill(Color(white: 0.55))
                 .scaleEffect(x: 0.93, y: 1)
                 .offset(y: -13)
-            WalletCardView(card: card, usesLimitArtwork: true)
+            WalletCardView(card: card)
         }
         .padding(.top, 28)
         .padding(.bottom, 8)
