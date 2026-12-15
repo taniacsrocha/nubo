@@ -39,17 +39,18 @@ struct AddWalletCardSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                HStack {
+                VStack(alignment: .leading, spacing: 16) {
                     Button("Cancelar") {
                         dismiss()
                     }
+                    .font(.body.weight(.medium))
                     .foregroundStyle(AppColors.primary)
-                    Spacer()
+                    .frame(minHeight: 44)
+
                     Text("Cadastrar cartão")
-                        .font(.headline.weight(.semibold))
+                        .font(.title2.weight(.bold))
                         .foregroundStyle(AppColors.textPrimary)
-                    Spacer()
-                    Color.clear.frame(width: 56)
+                        .accessibilityAddTraits(.isHeader)
                 }
                 .padding(.top, 12)
 
@@ -65,7 +66,7 @@ struct AddWalletCardSheet: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Data de validade")
-                        .font(.subheadline.weight(.medium))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(AppColors.textPrimary)
                     HStack(spacing: 10) {
                         TextField("MM", text: $expiryMonth)
@@ -86,10 +87,10 @@ struct AddWalletCardSheet: View {
                             }
                         Spacer()
                     }
-                    .font(.body)
+                    .font(.title3)
                     .padding(.horizontal, 14)
-                    .frame(height: 50)
-                    .background(Color.gray.opacity(0.09), in: RoundedRectangle(cornerRadius: 12))
+                    .frame(minHeight: 56)
+                    .background(AppColors.inputBackground, in: RoundedRectangle(cornerRadius: 12))
                 }
 
                 inputField("CVV", text: $cvv, isSecure: true)
@@ -98,40 +99,43 @@ struct AddWalletCardSheet: View {
                         cvv = String(value.filter(\.isNumber).prefix(4))
                     }
 
-                Button {
-                    guard let expiry = parsedExpiry else { return }
-                    let brand = detectedBrand(for: cardDigits)
-                    onSave(NewWalletCard(
-                        brand: brand.rawValue,
-                        number: cardDigits,
-                        holderName: holderName.trimmingCharacters(in: .whitespacesAndNewlines),
-                        bank: "Nubo Bank",
-                        expiryMonth: expiry.month,
-                        expiryYear: expiry.year,
-                        cvv: String(cvv.filter(\.isNumber)),
-                        isVirtual: isVirtual
-                    ))
-                } label: {
-                    HStack(spacing: 8) {
-                        if isSaving {
-                            ProgressView().tint(.white)
+                GeometryReader { geometry in
+                    Button {
+                        guard let expiry = parsedExpiry else { return }
+                        let brand = detectedBrand(for: cardDigits)
+                        onSave(NewWalletCard(
+                            brand: brand.rawValue,
+                            number: cardDigits,
+                            holderName: holderName.trimmingCharacters(in: .whitespacesAndNewlines),
+                            bank: "Nubo Bank",
+                            expiryMonth: expiry.month,
+                            expiryYear: expiry.year,
+                            cvv: String(cvv.filter(\.isNumber)),
+                            isVirtual: isVirtual
+                        ))
+                    } label: {
+                        HStack(spacing: 8) {
+                            if isSaving {
+                                ProgressView().tint(.white)
+                            }
+                            Text(isSaving ? "Salvando..." : "Salvar")
                         }
-                        Text(isSaving ? "Salvando..." : "Salvar")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: (geometry.size.width - 4) / 2, height: 44)
+                        .background(AppColors.primary, in: Capsule())
                     }
-                    .font(.headline)
-                    .foregroundStyle(.white)
+                    .buttonStyle(.plain)
+                    .disabled(!canSave || isSaving)
+                    .opacity(!canSave || isSaving ? 0.6 : 1)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 52)
-                    .background(AppColors.primary, in: Capsule())
                 }
-                .buttonStyle(.plain)
-                .disabled(!canSave || isSaving)
-                .opacity(!canSave || isSaving ? 0.6 : 1)
+                .frame(height: 44)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
             }
             .padding(.horizontal, 22)
-            .frame(maxWidth: 520)
+            .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
         }
         .scrollIndicators(.hidden)
@@ -146,7 +150,7 @@ struct AddWalletCardSheet: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.subheadline.weight(.medium))
+                .font(.body.weight(.semibold))
                 .foregroundStyle(AppColors.textPrimary)
             Group {
                 if isSecure {
@@ -155,10 +159,10 @@ struct AddWalletCardSheet: View {
                     TextField(title, text: text)
                 }
             }
-            .font(.body)
+            .font(.title3)
             .padding(.horizontal, 14)
-            .frame(height: 50)
-            .background(Color.gray.opacity(0.09), in: RoundedRectangle(cornerRadius: 12))
+            .frame(minHeight: 56)
+            .background(AppColors.inputBackground, in: RoundedRectangle(cornerRadius: 12))
         }
     }
 

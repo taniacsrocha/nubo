@@ -14,6 +14,7 @@ struct CardSettingsView: View {
     @State private var detailCard: WalletCard?
     @State private var pendingDeletionNotice = false
     @State private var updatingBlockCardIDs: Set<String> = []
+    @Namespace private var cardAnimation
 
     private var selectedCards: [WalletCard] {
         viewModel.cards.filter { $0.isVirtual == (selectedCardType == .virtual) }
@@ -92,14 +93,11 @@ struct CardSettingsView: View {
                         .frame(maxWidth: .infinity, minHeight: 240)
                 } else if let card = activeCard {
                     VStack(spacing: 18) {
-                        WalletCardCarousel(
-                            cardCount: carouselCards.count,
+                        InteractiveWalletCardStack(
+                            cards: carouselCards,
                             selectedIndex: carouselSelection,
-                            showsPagination: false
-                        ) { index in
-                            cardStack(for: carouselCards[index])
-                        }
-                        .id(carouselCards.map(\.id))
+                            animationNamespace: cardAnimation
+                        )
 
                         Button {
                             detailCard = card
@@ -140,29 +138,39 @@ struct CardSettingsView: View {
 
                 GeometryReader { geometry in
                     Button {
+                        let requestedType = selectedCardType
+                        let selectedCard = activeCard
+                        let brand = selectedCard.flatMap {
+                            CardBrand(rawValue: $0.type.lowercased())
+                        } ?? .visa
                         Task {
-                            let selectedCard = activeCard
-                            let brand = selectedCard.flatMap {
-                                CardBrand(rawValue: $0.type.lowercased())
-                            } ?? .visa
-                            if let confirmation = await viewModel.requestPhysicalCard(
-                                brand: brand,
-                                holderName: selectedCard?.name
-                            ) {
-                                selectedCardType = .physical
+                            let confirmation: WalletCardConfirmation?
+                            if requestedType == .virtual {
+                                confirmation = await viewModel.requestVirtualCard(
+                                    brand: brand,
+                                    holderName: selectedCard?.name
+                                )
+                            } else {
+                                confirmation = await viewModel.requestPhysicalCard(
+                                    brand: brand,
+                                    holderName: selectedCard?.name
+                                )
+                            }
+                            if let confirmation {
+                                selectedCardType = requestedType
                                 requestNotice = CardRequestNotice(isVirtual: confirmation.isVirtual)
                                 cardConfirmation = confirmation
                             }
                         }
                     } label: {
                         HStack(spacing: 10) {
-                            if viewModel.isRequestingPhysicalCard {
+                            if viewModel.isRequestingCard {
                                 ProgressView()
                                     .tint(.white)
                             } else {
                                 Image(systemName: "creditcard.fill")
                             }
-                            Text(viewModel.isRequestingPhysicalCard ? "Solicitando..." : "Solicitar cartão")
+                            Text(viewModel.isRequestingCard ? "Solicitando..." : "Solicitar cartão")
                         }
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(.white)
@@ -170,7 +178,7 @@ struct CardSettingsView: View {
                         .background(AppColors.primary, in: Capsule())
                     }
                     .buttonStyle(.plain)
-                    .disabled(viewModel.isRequestingPhysicalCard)
+                    .disabled(viewModel.isRequestingCard)
                     .frame(maxWidth: .infinity)
                 }
                 .frame(height: 44)
@@ -215,6 +223,7 @@ struct CardSettingsView: View {
             CardDetailsView(card: card, viewModel: viewModel) {
                 pendingDeletionNotice = true
             }
+            .navigationTransition(.zoom(sourceID: card.id, in: cardAnimation))
         }
         .onChange(of: detailCard) { _, card in
             if card == nil, pendingDeletionNotice {
@@ -236,7 +245,7 @@ struct CardSettingsView: View {
 
     private func presentPendingConfirmation() {
         guard let pendingConfirmation else { return }
-        requestNotice = CardRequestNotice(isVirtual: pendingConfirmation.isVirtual)
+        requestNotice = .registered
         cardConfirmation = pendingConfirmation
         self.pendingConfirmation = nil
     }
@@ -312,25 +321,6 @@ struct CardSettingsView: View {
             }
         }
         .padding(.top, 2)
-    }
-
-    private func cardStack(for card: WalletCard) -> some View {
-        ZStack(alignment: .top) {
-            RoundedRectangle(cornerRadius: 28)
-                .fill(Color(white: 0.47))
-                .scaleEffect(x: 0.84, y: 1)
-                .offset(y: -28)
-
-            RoundedRectangle(cornerRadius: 28)
-                .fill(Color(white: 0.57))
-                .scaleEffect(x: 0.92, y: 1)
-                .offset(y: -14)
-
-            WalletCardView(card: card)
-        }
-        .padding(.horizontal, 14)
-        .padding(.top, 28)
-        .accessibilityElement(children: .contain)
     }
 
     private func settingsPanel(for card: WalletCard) -> some View {

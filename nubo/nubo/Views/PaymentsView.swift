@@ -3,10 +3,11 @@ import SwiftUI
 struct PaymentsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selectedFilter: PaymentHistoryFilter = .all
+    @State private var selectedMonth: DemoPaymentMonth = .december
 
     var body: some View {
-        let payments = DemoPayment.examples
-        let paid = payments.filter { !$0.pending }
+        let overview = PaymentMonthOverview(month: selectedMonth, payments: DemoPayment.examples)
+        let payments = overview.payments
         let history = payments.filter { selectedFilter.includes($0) }
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
@@ -30,7 +31,7 @@ struct PaymentsView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                PaymentMonthSummary(totalCents: paid.reduce(0) { $0 + $1.cents }, count: paid.count)
+                PaymentMonthSummary(overview: overview, selectedMonth: $selectedMonth)
 
                 if let next = payments.first(where: { $0.pending }) {
                     NextDemoPayment(payment: next)
@@ -98,36 +99,140 @@ private enum PaymentHistoryFilter: String, CaseIterable, Identifiable {
     }
 }
 
+private enum DemoPaymentMonth: Int, CaseIterable, Identifiable {
+    case october = 10
+    case november = 11
+    case december = 12
+
+    var id: Int { rawValue }
+
+    var title: String {
+        switch self {
+        case .october: "outubro"
+        case .november: "novembro"
+        case .december: "dezembro"
+        }
+    }
+
+    var previousTitle: String {
+        switch self {
+        case .october: "setembro"
+        case .november: "outubro"
+        case .december: "novembro"
+        }
+    }
+}
+
+private struct PaymentMonthOverview {
+    let month: DemoPaymentMonth
+    let payments: [DemoPayment]
+    let previousTotalCents: Int
+
+    init(month: DemoPaymentMonth, payments: [DemoPayment]) {
+        self.month = month
+        self.payments = payments.filter { $0.month == month.rawValue }
+        previousTotalCents = payments
+            .filter { $0.month == month.rawValue - 1 && !$0.pending }
+            .reduce(0) { $0 + $1.cents }
+    }
+
+    var totalCents: Int {
+        payments.filter { !$0.pending }.reduce(0) { $0 + $1.cents }
+    }
+
+    var paidCount: Int { payments.filter { !$0.pending }.count }
+    var scheduledCount: Int { payments.filter(\.pending).count }
+
+    // A zero baseline has no meaningful percentage comparison.
+    var change: Double? {
+        guard previousTotalCents > 0 else { return nil }
+        return Double(totalCents - previousTotalCents) / Double(previousTotalCents)
+    }
+}
+
 private struct PaymentMonthSummary: View {
-    let totalCents: Int
-    let count: Int
+    let overview: PaymentMonthOverview
+    @Binding var selectedMonth: DemoPaymentMonth
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Total pago em dezembro")
-                        .font(.system(size: 16, weight: .semibold))
-                    Text(Money.format(Money.amount(fromCents: totalCents)))
-                        .font(.system(size: 36, weight: .bold))
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Total pago em \(overview.month.title)")
+                        .font(.subheadline)
+                        .foregroundStyle(.white.opacity(0.85))
+                    Text(Money.format(Money.amount(fromCents: overview.totalCents)))
+                        .font(.title2.weight(.semibold))
                         .minimumScaleFactor(0.65)
                         .lineLimit(1)
                 }
-                Spacer(minLength: 4)
-                Image(systemName: "receipt")
-                    .font(.system(size: 25, weight: .light))
-                    .frame(width: 48, height: 48)
-                    .background(.white.opacity(0.15), in: Circle())
-                    .accessibilityHidden(true)
+                Spacer(minLength: 8)
+                Menu {
+                    Picker("Mês de referência", selection: $selectedMonth) {
+                        ForEach(DemoPaymentMonth.allCases) { month in
+                            Text("\(month.title) de 2026").tag(month)
+                        }
+                    }
+                } label: {
+                    Image(systemName: "calendar")
+                        .font(.body)
+                        .foregroundStyle(.white.opacity(0.85))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Selecionar mês")
+                .accessibilityValue("\(selectedMonth.title) de 2026")
+                .padding(.top, -12)
+                .padding(.trailing, -12)
             }
-            Label("\(count) pagamentos realizados", systemImage: "checkmark.circle")
-                .font(.system(size: 15))
-                .foregroundStyle(.white.opacity(0.90))
+
+            comparison
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.9))
+
+            Rectangle()
+                .fill(.white.opacity(0.3))
+                .frame(height: 1)
+                .padding(.vertical, 4)
+
+            HStack(alignment: .top, spacing: 16) {
+                statistic("Pagamentos realizados", count: overview.paidCount)
+                statistic("Agendados", count: overview.scheduledCount)
+            }
         }
         .foregroundStyle(.white)
-        .padding(24)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(AppColors.primary, in: RoundedRectangle(cornerRadius: 22))
+    }
+
+    @ViewBuilder
+    private var comparison: some View {
+        if let change = overview.change {
+            let percentage = abs(change).formatted(
+                .percent.precision(.fractionLength(0)).locale(Locale(identifier: "pt_BR"))
+            )
+            if change < 0 {
+                Label("\(percentage) menor que \(overview.month.previousTitle)", systemImage: "arrow.down.right")
+            } else if change > 0 {
+                Label("\(percentage) maior que \(overview.month.previousTitle)", systemImage: "arrow.up.right")
+            } else {
+                Label("Mesmo total de \(overview.month.previousTitle)", systemImage: "arrow.right")
+            }
+        } else {
+            Label("Sem base de comparação em \(overview.month.previousTitle)", systemImage: "minus")
+        }
+    }
+
+    private func statistic(_ title: LocalizedStringKey, count: Int) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.85))
+            Text(count.formatted(.number.precision(.integerLength(2))))
+                .font(.headline)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }
@@ -218,6 +323,7 @@ private struct DemoPayment: Identifiable {
     let date: String
     let icon: String
     var pending = false
+    var month = 12
 
     var status: String { pending ? "Agendado" : "Pago" }
 
@@ -227,7 +333,30 @@ private struct DemoPayment: Identifiable {
         .init(id: "water", name: "Conta de água", detail: "Pix · Serviço de abastecimento", cents: 8_450, date: "08 dez 2026", icon: "drop"),
         .init(id: "phone", name: "Telefonia", detail: "Boleto · Plano móvel", cents: 5_990, date: "07 dez 2026", icon: "iphone"),
         .init(id: "rent", name: "Aluguel", detail: "Pix agendado · Moradia", cents: 180_000, date: "15 dez 2026", icon: "house", pending: true)
-    ]
+    ] + previousMonthExamples(month: 11, abbreviation: "nov", amounts: [21_000, 13_000, 10_000, 7_614])
+      + previousMonthExamples(month: 10, abbreviation: "out", amounts: [16_000, 11_000, 8_000, 5_000])
+      + previousMonthExamples(month: 9, abbreviation: "set", amounts: [18_000, 12_000, 9_000, 6_000])
+
+    private static func previousMonthExamples(month: Int, abbreviation: String, amounts: [Int]) -> [DemoPayment] {
+        let templates: [(id: String, name: String, detail: String, icon: String)] = [
+            ("energy", "Conta de energia", "Boleto · Energia Residencial", "bolt"),
+            ("internet", "Internet", "Débito automático · Fibra 500 MB", "wifi"),
+            ("water", "Conta de água", "Pix · Serviço de abastecimento", "drop"),
+            ("phone", "Telefonia", "Boleto · Plano móvel", "iphone")
+        ]
+        var payments = zip(templates, amounts).enumerated().map { index, entry in
+            DemoPayment(
+                id: "\(month)-\(entry.0.id)", name: entry.0.name, detail: entry.0.detail,
+                cents: entry.1, date: "\(10 - index) \(abbreviation) 2026",
+                icon: entry.0.icon, month: month
+            )
+        }
+        payments.append(DemoPayment(
+            id: "\(month)-rent", name: "Aluguel", detail: "Pix agendado · Moradia",
+            cents: 180_000, date: "15 \(abbreviation) 2026", icon: "house", pending: true, month: month
+        ))
+        return payments
+    }
 }
 
 #Preview {
