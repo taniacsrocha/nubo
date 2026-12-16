@@ -3,16 +3,30 @@ import SwiftUI
 struct WalletCardView: View {
     let card: WalletCard
     let displayNumber: String
+    let usesSettingsArtwork: Bool
+    let usesLimitArtwork: Bool
 
     static let aspectRatio: CGFloat = 305.0 / 220.0
 
-    init(card: WalletCard, displayNumber: String? = nil) {
+    init(
+        card: WalletCard,
+        displayNumber: String? = nil,
+        usesSettingsArtwork: Bool = false,
+        usesLimitArtwork: Bool = false
+    ) {
         self.card = card
         self.displayNumber = displayNumber ?? card.number
+        self.usesSettingsArtwork = usesSettingsArtwork
+        self.usesLimitArtwork = usesLimitArtwork
     }
 
     var body: some View {
-        WalletCardFace(card: card, displayNumber: displayNumber)
+        WalletCardFace(
+            card: card,
+            displayNumber: displayNumber,
+            usesSettingsArtwork: usesSettingsArtwork,
+            usesLimitArtwork: usesLimitArtwork
+        )
             .aspectRatio(Self.aspectRatio, contentMode: .fit)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("\(card.displayBrand), cartão final \(card.lastFourDigits), validade \(card.expiry)")
@@ -22,13 +36,25 @@ struct WalletCardView: View {
 private struct WalletCardFace: View {
     let card: WalletCard
     let displayNumber: String
+    let usesSettingsArtwork: Bool
+    let usesLimitArtwork: Bool
 
     var body: some View {
         GeometryReader { geometry in
             let scale = geometry.size.width / 305
 
             ZStack(alignment: .topLeading) {
-                WalletCardBackground(cardID: card.id)
+                if usesLimitArtwork {
+                    Image("limit_card_background")
+                        .resizable()
+                        .scaledToFill()
+                } else if usesSettingsArtwork {
+                    Image("settings_card_artwork")
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    WalletCardBackground(cardID: card.id)
+                }
 
                 Image("settings_card_footer")
                     .resizable()
