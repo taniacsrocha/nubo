@@ -215,10 +215,10 @@ struct YourCardView: View {
 
                 Spacer(minLength: 32)
 
-                WalletCardFlip(card: confirmation.card, aspectRatio: 0.65) {
-                    confirmationCard
+                WalletCardFlip(card: confirmation.card, aspectRatio: WalletCardView.aspectRatio) {
+                    WalletCardView(card: confirmation.card, displayNumber: confirmation.number)
                 }
-                    .frame(maxWidth: min(geometry.size.width * 0.60, 280))
+                    .frame(maxWidth: min(geometry.size.width * 0.76, 360))
                     .padding(.horizontal, 24)
 
                 Spacer(minLength: 36)
@@ -242,108 +242,4 @@ struct YourCardView: View {
         .navigationBarBackButtonHidden()
     }
 
-    private var confirmationCard: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(confirmation.bank)
-                .font(.system(size: 15, weight: .bold))
-
-            HStack {
-                Image("settings_chip")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 42, height: 38)
-                Spacer()
-                Image("contactless")
-                    .resizable()
-                    .renderingMode(.template)
-                    .scaledToFit()
-                    .frame(width: 40, height: 40)
-            }
-            .padding(.top, 36)
-
-            Spacer(minLength: 36)
-
-            Text(confirmation.number)
-                .font(.system(size: 18, weight: .semibold, design: .monospaced))
-                .minimumScaleFactor(0.7)
-                .lineLimit(1)
-
-            Spacer(minLength: 36)
-
-            HStack(alignment: .bottom, spacing: 8) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Nome titular")
-                        .font(.system(size: 8))
-                    Text(confirmation.holderName)
-                        .font(.system(size: 10, weight: .semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Data expiração")
-                        .font(.system(size: 8))
-                    Text(confirmation.expiry)
-                        .font(.system(size: 10, weight: .semibold))
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                if confirmation.brand.lowercased() == "mastercard" {
-                    Image("mastercard_logo")
-                        .resizable()
-                        .renderingMode(.template)
-                        .scaledToFit()
-                        .frame(width: 40, height: 28)
-                } else if confirmation.brand.lowercased() == "visa" {
-                    Image("settings_visa")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 40, height: 28)
-                } else {
-                    Text(confirmation.brand.uppercased())
-                        .font(.system(size: 12, weight: .heavy))
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 16)
-            .background(.black.opacity(0.45))
-            .padding(.horizontal, -20)
-            .padding(.bottom, -20)
-        }
-        .foregroundStyle(.white)
-        .padding(20)
-        .background {
-            WalletCardBackground(cardID: confirmation.id)
-        }
-        .aspectRatio(0.65, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: 30))
-        .shadow(color: AppColors.primary.opacity(0.22), radius: 16, x: 0, y: 10)
-    }
-}
-
-private struct ConfirmationChip: View {
-    var body: some View {
-        RoundedRectangle(cornerRadius: 7)
-            .fill(Color(red: 1, green: 0.82, blue: 0.46))
-            .overlay {
-                GeometryReader { geometry in
-                    Path { path in
-                        let width = geometry.size.width
-                        let height = geometry.size.height
-                        path.move(to: CGPoint(x: 0, y: height / 2))
-                        path.addLine(to: CGPoint(x: width, y: height / 2))
-                        path.move(to: CGPoint(x: width / 2, y: 0))
-                        path.addLine(to: CGPoint(x: width / 2, y: height))
-                        path.move(to: CGPoint(x: width * 0.28, y: 0))
-                        path.addLine(to: CGPoint(x: width * 0.28, y: height))
-                        path.move(to: CGPoint(x: width * 0.72, y: 0))
-                        path.addLine(to: CGPoint(x: width * 0.72, y: height))
-                    }
-                    .stroke(AppColors.primary.opacity(0.8), lineWidth: 1.5)
-                }
-                .padding(7)
-            }
-            .accessibilityHidden(true)
-    }
 }

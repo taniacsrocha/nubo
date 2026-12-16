@@ -192,6 +192,7 @@ private struct LoginViewInputField: View {
                     TextField(title, text: $text)
                 }
             }
+            .textFieldStyle(.plain)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .keyboardType(isPassword ? .default : .emailAddress)
@@ -199,6 +200,7 @@ private struct LoginViewInputField: View {
             .font(.system(size: 12 * scale))
             .foregroundStyle(Color(white: 0.35))
             .tint(AppColors.primary)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             if isPassword {
                 Button {

@@ -37,30 +37,12 @@ struct InteractiveWalletCardStack: View {
                         let layer = min(depth, visibleDepth)
                         let isSelected = depth == 0
 
-                        WalletCardView(
+                        stackCard(
                             card: item.element,
-                            usesSettingsArtwork: !usesLimitArtwork,
-                            usesLimitArtwork: usesLimitArtwork
+                            depth: depth,
+                            layer: layer,
+                            isSelected: isSelected
                         )
-                            .matchedGeometryEffect(id: "stack-\(item.element.id)", in: animationNamespace)
-                            .matchedTransitionSource(id: item.element.id, in: animationNamespace)
-                            .scaleEffect(1 - CGFloat(layer) * scaleReduction, anchor: .top)
-                            .offset(
-                                x: isSelected ? dragOffset : 0,
-                                y: CGFloat(visibleDepth - layer) * stackSpacing
-                            )
-                            .rotationEffect(
-                                .degrees(isSelected && !reduceMotion ? Double(dragOffset / 40) : 0)
-                            )
-                            .opacity(depth <= visibleDepth ? 1 - Double(layer) * 0.08 : 0)
-                            .zIndex(Double(cards.count - depth))
-                            .shadow(
-                                color: .black.opacity(isSelected ? 0.18 : 0.08),
-                                radius: isSelected ? 12 : 5,
-                                y: 5
-                            )
-                            .allowsHitTesting(isSelected)
-                            .accessibilityHidden(!isSelected)
                     }
                 }
                 .padding(.bottom, CGFloat(visibleDepth) * stackSpacing)
@@ -92,6 +74,38 @@ struct InteractiveWalletCardStack: View {
             // A deletion or a physical/virtual filter change cancels the current drag.
             dragOffset = 0
         }
+    }
+
+    private func stackCard(
+        card: WalletCard,
+        depth: Int,
+        layer: Int,
+        isSelected: Bool
+    ) -> some View {
+        WalletCardView(
+            card: card,
+            usesSettingsArtwork: !usesLimitArtwork,
+            usesLimitArtwork: usesLimitArtwork
+        )
+            .matchedGeometryEffect(id: "stack-\(card.id)", in: animationNamespace)
+            .matchedTransitionSource(id: card.id, in: animationNamespace)
+            .scaleEffect(1 - CGFloat(layer) * scaleReduction, anchor: .top)
+            .offset(
+                x: isSelected ? dragOffset : 0,
+                y: CGFloat(visibleDepth - layer) * stackSpacing
+            )
+            .rotationEffect(
+                .degrees(isSelected && !reduceMotion ? Double(dragOffset / 40) : 0)
+            )
+            .opacity(depth <= visibleDepth ? 1 - Double(layer) * 0.08 : 0)
+            .zIndex(Double(cards.count - depth))
+            .shadow(
+                color: .black.opacity(isSelected ? 0.18 : 0.08),
+                radius: isSelected ? 12 : 5,
+                y: 5
+            )
+            .allowsHitTesting(isSelected)
+            .accessibilityHidden(!isSelected)
     }
 
     private var pageIndicators: some View {
