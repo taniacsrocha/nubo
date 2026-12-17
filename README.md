@@ -1230,7 +1230,10 @@ classDiagram
     CardEntity "0..1" --> "0..*" TransactionEntity : registra
 ```
 
-### 🔗 Diagrama Entidade-Relacionamento
+## 🔗 Diagrama Entidade-Relacionamento
+
+Visão simplificada dos relacionamentos lógicos
+entre as entidades do projeto.
 
 ```mermaid
 erDiagram
@@ -1248,8 +1251,90 @@ erDiagram
     CARD o|--o{ CARD_REQUEST : associa
 
     ACCOUNT ||--o{ TRANSACTION : movimenta
+
     TRANSFER ||--o| TRANSACTION : gera
+
+    USER_PROFILE {
+        string id PK
+        string name
+        string email
+        string providerRaw
+        datetime createdAt
+    }
+
+    SESSION {
+        string key PK
+        string userID
+        datetime signedInAt
+    }
+
+    ACCOUNT {
+        string id PK
+        string userID
+        string bankName
+        string currencyCode
+        int balanceCents
+    }
+
+    CARD {
+        string id PK
+        string userID
+        string brand
+        string last4
+        string holderName
+        int creditLimitCents
+        string status
+        boolean isVirtual
+    }
+
+    CARD_PREFERENCES {
+        string cardID
+        string userID
+        boolean onlinePayments
+        boolean contactlessPayments
+        boolean atmWithdrawals
+        boolean isBlocked
+    }
+
+    TRANSACTION {
+        string id PK
+        string userID
+        string accountID
+        string cardID
+        string merchant
+        int amountCents
+        string category
+        datetime date
+    }
+
+    TRANSFER {
+        string id PK
+        string userID
+        string accountID
+        string transactionID
+        int amountCents
+        string statusRaw
+    }
+
+    NOTIFICATION {
+        string id PK
+        string userID
+        string title
+        string message
+        boolean isRead
+    }
+
+    CARD_REQUEST {
+        string id PK
+        string userID
+        string cardID
+        string statusRaw
+    }
 ```
+
+> Os relacionamentos e identificadores representados acima
+> descrevem a modelagem lógica. O diagrama não representa
+> necessariamente chaves estrangeiras físicas do SQLite.
 
 ### 👥 Organização dos Dados por Usuário
 
