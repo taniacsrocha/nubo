@@ -4,7 +4,7 @@
 
 ### Seus cartões, gastos e limites. Tudo em um só lugar.
 
-![Swift](https://img.shields.io/badge/Swift-5-F05138?style=for-the-badge&logo=swift&logoColor=white)
+![Swift](https://img.shields.io/badge/Swift-Language%20Mode%205-F05138?style=for-the-badge&logo=swift&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/SwiftUI-6E34B8?style=for-the-badge&logo=swift&logoColor=white)
 ![iOS](https://img.shields.io/badge/iOS-000000?style=for-the-badge&logo=apple&logoColor=white)
 ![Xcode](https://img.shields.io/badge/Xcode-147EFB?style=for-the-badge&logo=xcode&logoColor=white)
@@ -14,12 +14,12 @@
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 ![MVVM](https://img.shields.io/badge/Architecture-MVVM-6E34B8?style=for-the-badge)
 
+![Observation](https://img.shields.io/badge/State-Observation-6E34B8?style=flat-square)
+![Concurrency](https://img.shields.io/badge/Concurrency-async%2Fawait-6E34B8?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-iOS-6E34B8?style=flat-square&logo=apple)
-![GitHub](https://img.shields.io/badge/Repository-GitHub-181717?style=flat-square&logo=github)
-![UI](https://img.shields.io/badge/UI%2FUX-Native%20SwiftUI-6E34B8?style=flat-square)
+![Scope](https://img.shields.io/badge/Scope-Demonstrativo-6E34B8?style=flat-square)
 
-**Carteira digital para gerenciamento de cartões e organização financeira,
-desenvolvida nativamente para iOS.**
+**Carteira digital demonstrativa para gerenciamento de cartões e organização financeira, desenvolvida nativamente para iOS.**
 
 </div>
 
@@ -27,67 +27,81 @@ desenvolvida nativamente para iOS.**
 
 ## 📋 Índice
 
-- [Sobre o Projeto](#sobre-o-projeto)
-- [Problema](#problema)
-- [Proposta](#proposta)
+- [Sobre o Projeto](#sobre)
+- [Problema e Proposta](#proposta)
 - [Funcionalidades](#funcionalidades)
+- [Estado Atual e Limitações](#estado)
 - [Arquitetura](#arquitetura)
-- [Componentes](#componentes)
-- [Fluxo de Navegação](#fluxo-de-navegacao)
-- [Autenticação](#autenticacao)
+- [Telas e Componentes](#componentes)
+- [Fluxo de Navegação](#navegacao)
+- [Autenticação e Perfil](#autenticacao)
 - [Tecnologias](#tecnologias)
-- [Integrações e APIs](#integracoes-e-apis)
-- [Banco de Dados](#banco-de-dados)
-- [Segurança e Privacidade](#seguranca-e-privacidade)
-- [UI/UX e Identidade Visual](#ui-ux)
-- [Como Executar](#como-executar)
-- [Verificação da Persistência](#verificacao-da-persistencia)
-- [Estrutura do Projeto](#estrutura-do-projeto)
+- [Integrações e APIs](#integracoes)
+- [Banco de Dados](#banco)
+- [Regras Financeiras](#regras)
+- [Segurança e Privacidade](#seguranca)
+- [UI/UX e Animações](#design)
+- [Como Executar](#executar)
+- [Verificação da Persistência](#verificacao)
+- [Estrutura do Projeto](#estrutura)
 - [Equipe de Desenvolvimento](#equipe)
-- [Documentação Adicional](#documentacao-adicional)
+- [Documentação Adicional](#documentacao)
+- [Aprendizados e Competências](#aprendizados)
 
 ---
 
-<a name="sobre-o-projeto"></a>
+<a name="sobre"></a>
 
 ## 📱 Sobre o Projeto
 
-O **Nubo — Smart Wallet** é um aplicativo iOS desenvolvido para
-centralizar a organização de cartões e informações financeiras em uma
-experiência digital moderna, intuitiva e personalizada.
+O **Nubo — Smart Wallet** é um aplicativo iOS desenvolvido para centralizar a organização de múltiplos cartões, a consulta de compras, o acompanhamento de limites e o gerenciamento de preferências individuais em uma interface nativa, moderna e personalizada.
 
-O projeto combina tecnologias nativas do ecossistema Apple com
-serviços de autenticação, persistência local e integrações com APIs
-externas.
+O projeto combina tecnologias do ecossistema Apple com serviços de autenticação, persistência local e integrações com APIs externas.
 
-A aplicação utiliza SwiftUI para construção das interfaces,
-Firebase Authentication para autenticação, SwiftData para
-persistência e uma arquitetura baseada em MVVM e repositórios.
+A aplicação utiliza:
+
+- SwiftUI para construção das interfaces.
+- Observation e ViewModels para gerenciamento de estados.
+- Firebase Authentication e Google Sign-In para autenticação.
+- SwiftData para persistência local.
+- SQLite como armazenamento utilizado pelo SwiftData.
+- Keychain para armazenamento do CVV dos cartões fictícios.
+- APIs externas para geração de cartões demonstrativos e consulta de logotipos.
+
+O desenvolvimento também explora conceitos de arquitetura de software, experiência do usuário, animações nativas e reutilização de componentes.
 
 ### 🎯 Objetivos
 
-- Centralizar o gerenciamento de cartões.
+- Centralizar o gerenciamento de cartões físicos e virtuais.
 - Facilitar o acompanhamento de gastos e limites.
 - Simplificar a consulta de transações financeiras.
-- Oferecer uma interface intuitiva e responsiva.
-- Organizar preferências individuais dos cartões.
+- Oferecer configurações individuais por cartão.
+- Demonstrar fluxos de cadastro, solicitação e pagamentos.
 - Aplicar boas práticas de arquitetura e desenvolvimento iOS.
-- Proporcionar uma experiência de navegação moderna.
+- Desenvolver componentes reutilizáveis.
+- Proporcionar uma experiência de navegação moderna e fluida.
 
-> [!NOTE]
-> O Nubo é um projeto demonstrativo de gerenciamento financeiro.
-> A geração e solicitação de cartões utilizam dados fictícios.
-> O aplicativo não representa uma instituição financeira nem
-> realiza emissão bancária real de cartões.
+> [!IMPORTANT]
+> O Nubo é um projeto demonstrativo. Os cartões gerados,
+> as compras de exemplo e os pagamentos simulados não
+> representam operações bancárias reais.
+>
+> O aplicativo não representa uma instituição financeira,
+> não emite cartões bancários reais e não executa pagamentos,
+> Pix ou transferências por uma rede bancária.
+>
+> Utilize exclusivamente cartões e CVVs fictícios.
 
 ---
 
-<a name="problema"></a>
+<a name="proposta"></a>
 
-## 🎯 Problema
+## 💡 Problema e Proposta
 
-Pessoas que possuem vários cartões podem enfrentar dificuldades
-para acompanhar seus gastos, saldos, limites e configurações.
+### Problema
+
+Pessoas que possuem vários cartões podem encontrar dificuldades
+para acompanhar seus gastos, limites, transações e preferências.
 
 A distribuição dessas informações entre diferentes aplicativos
 e instituições financeiras torna o gerenciamento cotidiano
@@ -97,35 +111,28 @@ mais complexo.
 
 - ❌ Informações financeiras descentralizadas.
 - ❌ Dificuldade para acompanhar limites individuais.
-- ❌ Falta de uma visão consolidada dos gastos.
+- ❌ Histórico de compras fragmentado.
 - ❌ Necessidade de navegar entre diferentes aplicativos.
-- ❌ Dificuldade de consultar compras e transações.
 - ❌ Gerenciamento fragmentado das preferências dos cartões.
+- ❌ Falta de uma visão organizada das informações financeiras.
 
----
-
-<a name="proposta"></a>
-
-## 💡 Proposta
+### Proposta
 
 O Nubo propõe uma experiência unificada para organização
-de cartões e acompanhamento financeiro.
+de cartões e acompanhamento de informações financeiras.
 
 A aplicação reúne informações relevantes em uma única interface,
 permitindo ao usuário consultar sua carteira digital, acompanhar
 transações e modificar preferências dos cartões.
 
-### Solução proposta
-
-- ✅ Carteira digital centralizada.
-- ✅ Gerenciamento de múltiplos cartões.
-- ✅ Visualização de limites e gastos.
-- ✅ Consulta de transações.
-- ✅ Configurações individuais por cartão.
-- ✅ Autenticação integrada ao Firebase.
-- ✅ Persistência local com SwiftData.
-- ✅ Interface nativa desenvolvida com SwiftUI.
-- ✅ Experiência visual com animações e microinterações.
+| Problema identificado | Solução proposta |
+|---|---|
+| Informações financeiras fragmentadas | Carteira digital centralizada |
+| Dificuldade de consultar limites | Resumo do cartão e barra de utilização |
+| Histórico de compras disperso | Transações associadas ao cartão selecionado |
+| Preferências distribuídas | Gerenciamento individual de cartões |
+| Interfaces complexas | Navegação nativa, componentes e animações |
+| Dificuldade de acompanhar pagamentos | Resumo mensal demonstrativo |
 
 ---
 
@@ -133,47 +140,147 @@ transações e modificar preferências dos cartões.
 
 ## 🚀 Funcionalidades
 
-### 🔐 Autenticação e conta
+### 🔐 Autenticação e Conta
 
 - ✅ Login com e-mail e senha.
+- ✅ Cadastro de usuário com nome, e-mail e senha.
 - ✅ Autenticação com Google.
-- ✅ Cadastro de usuários.
-- ✅ Gerenciamento de sessão.
-- ✅ Identificação individual dos usuários.
-- ✅ Visualização de informações do perfil.
+- ✅ Integração com Firebase Authentication.
+- ✅ Gerenciamento de sessão local.
+- ✅ Associação dos dados ao identificador do usuário.
+- ✅ Consulta das informações do perfil.
+- ✅ Seleção e alteração da foto do perfil.
+- ✅ Processamento e persistência local da imagem.
+- ✅ Confirmação de saída da conta.
+- ✅ Encerramento da sessão local e dos provedores de autenticação.
 
-### 💳 Gerenciamento de cartões
+### 🏠 Home — Nubo Wallet
 
-- ✅ Cadastro de cartões.
-- ✅ Geração de cartões fictícios por API.
+- ✅ Identificação Nubo Wallet.
+- ✅ Saudação em português conforme o horário de Brasília.
+- ✅ Apresentação do nome e foto do usuário.
+- ✅ Carrossel horizontal para seleção dos cartões.
+- ✅ Identificação da bandeira do cartão.
+- ✅ Apresentação dos últimos quatro dígitos.
+- ✅ Identificação da categoria visual do cartão.
+- ✅ Nubo Platinum, Nubo Black e Nubo Infinite.
+- ✅ Visualização do limite total.
+- ✅ Barra animada de utilização do limite.
+- ✅ Percentual do limite utilizado.
+- ✅ Consulta de transações recentes do cartão selecionado.
+- ✅ Atualização dos dados com gesto de puxar para atualizar.
+- ✅ Atalhos para as principais funcionalidades.
+- ✅ Tab Bar personalizada.
+- ✅ Indicador de seleção com fundo branco e ícone roxo.
+- ✅ Sincronização do destaque ao retornar das telas internas.
+
+### 💳 Gerenciamento de Cartões
+
+- ✅ Cadastro manual de cartões demonstrativos.
+- ✅ Geração de cartões fictícios utilizando CardGenr.
 - ✅ Organização de cartões físicos e virtuais.
+- ✅ Criação de cartão virtual pela aba Virtual.
+- ✅ Solicitação demonstrativa de cartão físico pela aba Físico.
+- ✅ Seleção automática do cartão recém-criado.
+- ✅ Pilha interativa de cartões com profundidade.
+- ✅ Troca de cartão por arraste, toque ou indicadores.
+- ✅ Animação elástica utilizando mola.
 - ✅ Visualização dos detalhes dos cartões.
-- ✅ Consulta de bandeira, titular e validade.
-- ✅ Alteração do limite.
-- ✅ Bloqueio e desbloqueio no contexto da aplicação.
+- ✅ Interação entre frente e verso.
+- ✅ Exclusão de cartões mediante confirmação.
+- ✅ Bloqueio e desbloqueio local.
 - ✅ Configuração de pagamentos online.
 - ✅ Configuração de pagamentos por aproximação.
 - ✅ Configuração de saques em terminais eletrônicos.
-- ✅ Fluxo demonstrativo de solicitação de cartão físico.
+- ✅ Avisos de confirmação das operações.
 
-### 📊 Organização financeira
+### 📊 Limites e Compras
 
-- ✅ Visualização de saldo.
-- ✅ Consulta de limite do cartão selecionado.
-- ✅ Histórico de compras.
-- ✅ Histórico de transações.
-- ✅ Visualização de renda e despesas por gráficos.
-- ✅ Consulta de atividade financeira recente.
-- ✅ Identificação dos estabelecimentos por logotipos.
+- ✅ Visualização do limite utilizado.
+- ✅ Visualização do limite disponível.
+- ✅ Ajuste individual do limite por slider.
+- ✅ Validação de valor mínimo e máximo.
+- ✅ Impedimento de salvar limite inferior ao utilizado.
+- ✅ Rascunhos de edição individuais por cartão.
+- ✅ Cancelamento de alterações.
+- ✅ Gráfico de compras por mês e grupos semanais.
+- ✅ Seleção de meses e períodos.
+- ✅ Apresentação de valores simulados quando não há compras.
+- ✅ Identificação dos dados simulados.
+- ✅ Reutilização da pilha interativa de cartões.
 
-### 🎨 Experiência do usuário
+### 💸 Pagamentos Demonstrativos
 
-- ✅ Interfaces nativas em SwiftUI.
-- ✅ Identidade visual personalizada.
-- ✅ Animações e transições entre interfaces.
-- ✅ Componentes visuais de cartões.
-- ✅ Apresentação de notificações e feedback visual.
-- ✅ Organização das funcionalidades por telas.
+- ✅ Resumo mensal do total pago.
+- ✅ Comparação percentual com o mês anterior.
+- ✅ Contadores de pagamentos realizados.
+- ✅ Contadores de pagamentos agendados.
+- ✅ Seleção de meses.
+- ✅ Identificação do próximo pagamento.
+- ✅ Histórico de pagamentos.
+- ✅ Filtro Todos.
+- ✅ Filtro Pagos.
+- ✅ Filtro Agendados.
+- ✅ Tratamento da ausência de base válida para comparação.
+
+### 🛍️ Transações
+
+- ✅ Histórico associado ao cartão selecionado.
+- ✅ Identificação dos estabelecimentos.
+- ✅ Apresentação da categoria da compra.
+- ✅ Apresentação da data.
+- ✅ Apresentação dos valores.
+- ✅ Diferenciação entre entradas e despesas.
+- ✅ Formatação monetária em reais.
+- ✅ Logotipos remotos dos estabelecimentos.
+- ✅ Imagens locais ou ícones de fallback.
+- ✅ Estado vazio quando não existem transações.
+
+---
+
+<a name="estado"></a>
+
+## 🚧 Estado Atual e Limitações
+
+O projeto combina funcionalidades implementadas, dados
+demonstrativos e recursos disponíveis apenas na camada de dados.
+
+| Recurso | Situação | Observação |
+|---|---|---|
+| Login por e-mail e senha | ✅ Implementado | Firebase Authentication |
+| Login com Google | ✅ Implementado | Google Sign-In e Firebase |
+| Login com Apple | 🟡 Pendente | Botão presente, provedor não configurado |
+| Cadastro de usuários | ✅ Implementado | Firebase Authentication |
+| Perfil e alteração de foto | ✅ Implementado | Persistência local |
+| Edição do nome pelo perfil | 🟡 Pendente | Não possui formulário dedicado |
+| Cadastro de cartões | ✅ Implementado | Persistência local |
+| Preferências dos cartões | ✅ Implementado | Persistência local |
+| Alteração de limite | ✅ Implementado | Validação individual |
+| Criação de cartão virtual | 🧪 Demonstrativo | Geração fictícia e cadastro local |
+| Solicitação de cartão físico | 🧪 Demonstrativo | Registro local |
+| Pagamentos | 🧪 Dados mockados | Dados em memória |
+| Transferências | 📦 Camada de dados | Repositório local |
+| Status renda | ✅ Implementado parcialmente | Compras e limites |
+| Saldo da conta | 📦 Camada de dados | Home destaca o limite do cartão |
+| Face ID | 🟡 Não implementado | Configuração demonstrativa |
+| Autenticação em duas etapas | 🟡 Não implementado | Configuração demonstrativa |
+| Alteração de senha do cartão | 🟡 Pendente | Apresenta aviso de indisponibilidade |
+| Exclusão dos dados da conta | 📦 Camada de dados | Sem fluxo dedicado na interface |
+| Notificações push | 🟡 Não implementado | Avisos atuais são locais |
+| Sincronização financeira em nuvem | 🟡 Não implementado | Persistência financeira local |
+| Restauração automática da Home | 🟡 Não implementado | ContentView inicia pelo onboarding |
+
+### Observações
+
+- A tela Pagamentos não executa pagamentos bancários reais.
+- O atalho Transferências da Home direciona atualmente
+  para a tela de limites.
+- A tela Status renda apresenta compras e limites,
+  não uma análise completa de renda.
+- A persistência da sessão local não significa que
+  a Home seja restaurada automaticamente.
+- O aplicativo inicia pelo onboarding e segue
+  pelo fluxo de autenticação.
 
 ---
 
@@ -182,281 +289,375 @@ transações e modificar preferências dos cartões.
 ## 🏗️ Arquitetura
 
 O projeto utiliza uma arquitetura baseada em **MVVM
-(Model-View-ViewModel)**, complementada pelo uso de repositórios
-para gerenciamento e persistência dos dados.
+(Model-View-ViewModel)**, complementada por protocolos
+de repositório e uma camada de persistência com SwiftData.
 
 Essa abordagem organiza as responsabilidades da aplicação,
-separando a interface visual, os estados das telas, as regras
-de negócio e o acesso aos dados.
+separando a interface visual, os estados das telas, os modelos,
+as regras de negócio e o acesso aos dados.
+
+Os principais ViewModels utilizam:
+
+- `@Observable` para observação de estado.
+- `@MainActor` para coordenação das operações relacionadas
+  à interface.
+- `async/await` para operações assíncronas.
+- Injeção de dependências em pontos que permitem substituir
+  os repositórios.
+
+A arquitetura não é rígida em todas as telas.
+A `PaymentsView`, por exemplo, contém seus próprios
+modelos e dados demonstrativos.
 
 ### 📐 Diagrama da Arquitetura
-
-O diagrama apresenta uma visão conceitual das camadas da aplicação.
 
 ```mermaid
 graph TB
 
     User(["👤 Usuário"])
 
-    subgraph Presentation["🎨 Camada de Apresentação"]
+    subgraph UI["🎨 Camada de Apresentação"]
         Views["SwiftUI Views"]
-        Components["Componentes Visuais"]
-        Navigation["Navegação e Animações"]
+        Components["Components"]
+        Payments["PaymentsView - Mocks em memória"]
     end
 
     subgraph Application["⚙️ Camada de Aplicação"]
         ViewModels["ViewModels"]
-        State["Estados da Interface"]
+        Observation["Observation"]
     end
 
     subgraph Domain["📦 Camada de Domínio"]
         Models["Models"]
-        Rules["Regras de Negócio"]
+        Money["Money"]
+        Rules["Regras de negócio"]
     end
 
-    subgraph Data["💾 Camada de Dados"]
+    subgraph Data["💾 Camada de Persistência"]
         Repositories["Repositories"]
-        Persistence["SwiftData"]
+        AppDatabase["AppDatabase"]
+        SwiftData["SwiftData"]
         SQLite[("SQLite")]
+        SecretStore["CardSecretStore"]
         Keychain["iOS Keychain"]
+        Memory["Fallback em memória"]
     end
 
     subgraph External["🌐 Integrações Externas"]
         Firebase["Firebase Authentication"]
         Google["Google Sign-In"]
-        CardAPI["CardGenr API"]
-        LogoAPI["Hunter.io Logos API"]
+        CardAPI["CardGenr API / URLSession"]
+        LogoAPI["Hunter.io Logos / AsyncImage"]
     end
 
     User --> Views
 
     Views --> Components
-    Views --> Navigation
+    Views --> Payments
     Views --> ViewModels
 
-    ViewModels --> State
+    ViewModels --> Observation
     ViewModels --> Models
+    ViewModels --> Money
     ViewModels --> Rules
     ViewModels --> Repositories
 
-    Repositories --> Persistence
-    Persistence --> SQLite
+    Repositories --> AppDatabase
+    AppDatabase --> SwiftData
+    SwiftData --> SQLite
 
-    Repositories --> Keychain
+    Repositories --> SecretStore
+    SecretStore --> Keychain
+
+    AppDatabase -.-> Memory
+    SecretStore -.-> Memory
 
     ViewModels --> Firebase
+    ViewModels --> Google
     Google --> Firebase
 
     ViewModels --> CardAPI
-    Views --> LogoAPI
+    Components --> LogoAPI
 
-    style User fill:#F0E5FF,stroke:#6E34B8,color:#25113F
+    style User fill:#F0E5FF,stroke:#6E34B8,color:#210B42
     style Views fill:#6E34B8,stroke:#51218D,color:#FFFFFF
     style ViewModels fill:#8951CE,stroke:#6E34B8,color:#FFFFFF
-    style Models fill:#E9D9FC,stroke:#6E34B8,color:#25113F
-    style Repositories fill:#B48CE7,stroke:#6E34B8,color:#25113F
-    style Persistence fill:#D5B9F5,stroke:#6E34B8,color:#25113F
+    style Repositories fill:#E9D9FC,stroke:#6E34B8,color:#210B42
     style SQLite fill:#003B57,stroke:#003B57,color:#FFFFFF
     style Firebase fill:#FFCA28,stroke:#F57C00,color:#222222
     style Keychain fill:#DDF4E5,stroke:#218A52,color:#174D30
+    style Memory fill:#FFF1D6,stroke:#D99528,color:#210B42
 ```
 
-### 🔄 Fluxo de comunicação
+> Os diagramas apresentam uma visão lógica das responsabilidades
+> e dos fluxos da aplicação, não todas as dependências físicas
+> existentes entre os arquivos.
 
-1. O usuário interage com uma View.
-2. A View encaminha a ação ao ViewModel correspondente.
-3. O ViewModel atualiza o estado e processa a ação.
-4. Os repositórios gerenciam o acesso aos dados locais.
-5. A persistência é realizada por meio do SwiftData.
-6. Serviços externos fornecem autenticação e informações
-   complementares.
-7. A interface apresenta os dados atualizados.
+### 🧩 Responsabilidades das Camadas
+
+| Camada | Responsabilidade |
+|---|---|
+| 🎨 Views | Apresentação visual e interação com o usuário |
+| 🧱 Components | Elementos visuais reutilizáveis |
+| ⚙️ ViewModels | Coordenação dos estados e ações |
+| 📦 Domain e Models | Representação dos dados e regras |
+| 💰 Money | Representação e conversão monetária |
+| 🔄 Repositories | Consulta e alteração dos dados |
+| 💾 AppDatabase | Centralização do schema |
+| 💾 SwiftData | Persistência local |
+| 🔐 CardSecretStore | Abstração do armazenamento de CVV fictício |
+| 🌐 External Services | Autenticação e comunicação com APIs |
+
+### ⚙️ ViewModels Principais
+
+| ViewModel | Responsabilidade |
+|---|---|
+| `LoginViewModel` | Login, cadastro e autenticação Google |
+| `WalletViewModel` | Cartões, seleção, preferências, transações e limites |
+| `CardLimitViewModel` | Gráfico, período e edição de limites |
+| `UserProfileViewModel` | Carregamento do perfil e processamento da foto |
+| `CardGeneratorViewModel` | Geração de cartões por bandeira |
+
+### 🔄 Fluxo de Comunicação
+
+1. O usuário executa uma ação na interface.
+2. A View encaminha a ação ao ViewModel.
+3. O ViewModel processa a ação.
+4. O repositório consulta ou altera os dados.
+5. O SwiftData realiza a operação local.
+6. O resultado retorna ao ViewModel.
+7. O estado observado é atualizado.
+8. A interface apresenta os dados ou uma mensagem de erro.
 
 ### 📡 Diagrama de Sequência
 
 ```mermaid
 sequenceDiagram
 
-    actor U as 👤 Usuário
+    actor U as Usuário
     participant V as SwiftUI View
     participant VM as ViewModel
     participant R as Repository
     participant SD as SwiftData
     participant DB as SQLite
 
-    U->>V: Seleciona uma funcionalidade
-    V->>VM: Envia ação do usuário
-    VM->>R: Solicita informações
-    R->>SD: Consulta os registros
-    SD->>DB: Acessa os dados locais
+    U->>V: Executa uma ação
+    V->>VM: Solicita processamento
+    VM->>R: Consulta ou altera informações
+    R->>SD: Executa operação local
+    SD->>DB: Acessa dados persistidos
 
-    DB-->>SD: Retorna os registros
-    SD-->>R: Retorna os modelos
-    R-->>VM: Entrega os dados
-    VM-->>V: Atualiza o estado
-    V-->>U: Apresenta as informações
+    DB-->>SD: Retorna registros
+    SD-->>R: Retorna resultado
+    R-->>VM: Entrega dados ou erro
+    VM-->>V: Atualiza estado observado
+    V-->>U: Apresenta resultado
 ```
 
-### 🧩 Responsabilidades das camadas
-
-| Camada | Responsabilidade |
-|---|---|
-| 🎨 View | Apresentação visual e interação com o usuário |
-| ⚙️ ViewModel | Gerenciamento de estados e ações da interface |
-| 📦 Model | Representação das entidades e dados |
-| 🔄 Repository | Abstração e acesso aos dados |
-| 💾 Persistence | Armazenamento local com SwiftData |
-| 🔐 Keychain | Armazenamento do CVV dos cartões demonstrativos |
-| 🌐 External Services | Comunicação com serviços e APIs externas |
-
-### Benefícios da arquitetura
+### Benefícios da Arquitetura
 
 - Separação de responsabilidades.
-- Maior organização do código.
+- Organização do código.
 - Facilidade de manutenção.
 - Reutilização de componentes.
+- Gerenciamento de estados.
 - Menor acoplamento entre interface e persistência.
+- Possibilidade de substituição de dependências.
 - Possibilidade de evolução para armazenamento externo.
-- Facilidade de verificação das regras de dados.
 
 ---
 
 <a name="componentes"></a>
 
-## 🧩 Componentes
+## 🧩 Telas e Componentes
+
+### 📱 Telas Principais
+
+| Tela | Responsabilidade |
+|---|---|
+| `ContentView` | Onboarding e fluxo de entrada |
+| `OnboardingView` | Apresentação da identidade do Nubo |
+| `LoginView` | Autenticação e acesso ao cadastro |
+| `RegisterView` | Cadastro de usuários |
+| `HomeView` | Carteira, cartão selecionado e navegação |
+| `CardSettingsView` | Meus cartões, preferências e criação |
+| `CardLimitView` | Compras por período e ajuste do limite |
+| `CardDetailsView` | Dados, CVV fictício, endereço e exclusão |
+| `AddWalletCardSheet` | Formulário de cadastro manual |
+| `YourCardView` | Confirmação e apresentação do cartão criado |
+| `PurchasesView` | Histórico de transações do cartão |
+| `PaymentsView` | Resumo e histórico de pagamentos mockados |
+| `AccountSettingsView` | Perfil, foto, saída e configurações |
+| `DatabaseDebugView` | Inspeção da persistência em builds DEBUG |
 
 ### 👋 OnboardingView
 
-**Responsabilidade:** apresentação inicial do Nubo.
+**Responsabilidade:** apresentação inicial do aplicativo.
 
-Funcionalidades:
-
-- ✅ Apresentação da identidade visual.
-- ✅ Introdução à proposta do aplicativo.
-- ✅ Acesso ao fluxo de autenticação.
-- ✅ Animações de apresentação.
+- Identidade visual.
+- Fundo animado.
+- Introdução à proposta.
+- Entrada no fluxo de autenticação.
 
 ### 🔐 LoginView
 
 **Responsabilidade:** autenticação do usuário.
 
-Funcionalidades:
-
-- ✅ Login por e-mail e senha.
-- ✅ Autenticação com Google.
-- ✅ Integração com Firebase Authentication.
-- ✅ Entrada no fluxo principal do aplicativo.
-- ✅ Acesso ao cadastro.
+- Login por e-mail e senha.
+- Google Sign-In.
+- Integração com Firebase.
+- Acesso ao cadastro.
+- Apresentação dos estados de autenticação.
 
 ### 📝 RegisterView
 
 **Responsabilidade:** criação de contas.
 
-Funcionalidades:
-
-- ✅ Cadastro de novos usuários.
-- ✅ Registro de informações pessoais.
-- ✅ Integração com Firebase.
-- ✅ Organização dos dados do usuário.
+- Nome.
+- E-mail.
+- Senha.
+- Cadastro no Firebase.
+- Registro do perfil.
 
 ### 🏠 HomeView
 
 **Responsabilidade:** apresentação da carteira digital.
 
-Funcionalidades:
+- Informações do perfil.
+- Seleção horizontal dos cartões.
+- Categoria e bandeira.
+- Numeração parcial.
+- Limite total.
+- Barra de utilização.
+- Percentual utilizado.
+- Transações recentes.
+- Atalhos e navegação inferior.
 
-- ✅ Visualização do cartão selecionado.
-- ✅ Apresentação do saldo e informações financeiras.
-- ✅ Consulta de atividade recente.
-- ✅ Resumo financeiro.
-- ✅ Acesso ao histórico de compras.
-- ✅ Navegação para as principais funcionalidades.
+### 💳 CardSettingsView
+
+**Responsabilidade:** gerenciamento dos cartões.
+
+- Cartões físicos e virtuais.
+- Pilha interativa.
+- Criação de cartão virtual.
+- Solicitação demonstrativa de cartão físico.
+- Configurações individuais.
+- Bloqueio e desbloqueio.
+- Acesso aos detalhes.
 
 ### 📊 CardLimitView
 
-**Responsabilidade:** acompanhamento financeiro e limites.
+**Responsabilidade:** acompanhamento das compras
+e gerenciamento dos limites.
 
-Funcionalidades:
+- Gráfico mensal.
+- Seleção de período.
+- Grupos semanais.
+- Cartão selecionado.
+- Limite utilizado e disponível.
+- Slider de ajuste.
+- Salvar e cancelar.
 
-- ✅ Visualização de renda.
-- ✅ Visualização de despesas.
-- ✅ Gráficos financeiros.
-- ✅ Consulta do limite do cartão.
-- ✅ Gerenciamento de limite.
+### 📋 CardDetailsView
 
-### ⚙️ CardSettingsView
+**Responsabilidade:** apresentação dos detalhes do cartão.
 
-**Responsabilidade:** configuração dos cartões.
+- Titular.
+- Bandeira.
+- Número mascarado.
+- Validade.
+- CVV fictício quando disponível.
+- Dados de endereço.
+- Interação de frente e verso.
+- Exclusão mediante confirmação.
 
-Funcionalidades:
+O limite e o valor utilizado são consultados principalmente
+na Home e na CardLimitView.
 
-- ✅ Visualização dos cartões cadastrados.
-- ✅ Bloqueio e desbloqueio.
-- ✅ Alteração de limite.
-- ✅ Configuração de pagamentos online.
-- ✅ Configuração de pagamentos por aproximação.
-- ✅ Configuração de saques.
+### ➕ AddWalletCardSheet
 
-### 💳 CardDetailsView
+**Responsabilidade:** cadastro manual de cartões.
 
-**Responsabilidade:** apresentação das informações do cartão.
+O componente está declarado no arquivo `YourCardView.swift`,
+mas possui uma responsabilidade diferente da tela de confirmação.
 
-Funcionalidades:
+### ✅ YourCardView
 
-- ✅ Visualização da bandeira.
-- ✅ Identificação do titular.
-- ✅ Identificação do banco.
-- ✅ Consulta da validade.
-- ✅ Consulta do limite.
-- ✅ Visualização do status.
-- ✅ Apresentação da numeração parcial.
-
-### ➕ YourCardView
-
-**Responsabilidade:** cadastro e solicitação de cartões.
-
-Funcionalidades:
-
-- ✅ Cadastro de novos cartões.
-- ✅ Fluxo demonstrativo de solicitação de cartão físico.
-- ✅ Organização dos cartões da carteira.
+**Responsabilidade:** apresentação da confirmação
+e do cartão criado.
 
 ### 🛍️ PurchasesView
 
-**Responsabilidade:** consulta do histórico de compras.
+**Responsabilidade:** consulta de transações do cartão selecionado.
 
-Funcionalidades:
+- Estabelecimento.
+- Categoria.
+- Data.
+- Valor.
+- Logotipo.
+- Histórico de compras.
+- Estado vazio.
 
-- ✅ Visualização de compras realizadas.
-- ✅ Consulta de transações do cartão selecionado.
-- ✅ Identificação dos estabelecimentos.
-- ✅ Apresentação dos valores das compras.
+### 💸 PaymentsView
 
-### 📋 Resumo das Views
+**Responsabilidade:** apresentação de pagamentos demonstrativos.
 
-| View | Funcionalidade |
-|---|---|
-| `OnboardingView` | Apresentação inicial |
-| `LoginView` | Autenticação |
-| `RegisterView` | Cadastro de usuários |
-| `HomeView` | Carteira digital |
-| `CardLimitView` | Estatísticas e limites |
-| `CardSettingsView` | Configurações dos cartões |
-| `CardDetailsView` | Detalhes dos cartões |
-| `YourCardView` | Cadastro e solicitação de cartões |
-| `PurchasesView` | Histórico de compras |
+- Resumo mensal.
+- Comparação percentual.
+- Próximo pagamento.
+- Pagamentos realizados.
+- Pagamentos agendados.
+- Histórico e filtros.
+
+### ⚙️ AccountSettingsView
+
+**Responsabilidade:** configurações e informações do usuário.
+
+- Consulta do perfil.
+- Alteração da foto.
+- Resumos de configurações.
+- Confirmação de saída.
+
+### 🧪 DatabaseDebugView
+
+**Responsabilidade:** disponibilizar ferramentas de inspeção
+e verificação da persistência em builds DEBUG.
+
+Essa tela não integra o fluxo principal de navegação.
 
 ---
 
-<a name="fluxo-de-navegacao"></a>
+### 🧱 Componentes Reutilizáveis
+
+| Componente | Finalidade |
+|---|---|
+| `InteractiveWalletCardStack` | Pilha de cartões utilizada em Meus cartões e Status renda |
+| `WalletCardCarousel` | Seleção horizontal na Home |
+| `WalletCardView` | Representação visual do cartão |
+| `WalletCardBackground` | Artes de fundo derivadas do identificador |
+| `WalletCardAppearance` | Aparência e categoria visual estáveis |
+| `FlippableWalletCard` | Interação de frente e verso |
+| `WalletCardFlip` | Animação reutilizável de rotação |
+| `PurchaseWaveChart` | Gráfico interativo de compras |
+| `CardRequestNoticeModifier` | Avisos temporários |
+| `TransactionMerchantLogo` | Carregamento de logotipos e fallback |
+| `ProfileAvatarView` | Foto do perfil ou representação padrão |
+| `AnimatedBackground` | Fundo animado |
+| `PrimaryButton` | Botão reutilizável |
+| `LoginInputField` | Campo de autenticação |
+| `SocialLoginButton` | Botão de autenticação social |
+
+---
+
+<a name="navegacao"></a>
 
 ## 🧭 Fluxo de Navegação
 
 O aplicativo organiza suas funcionalidades a partir de um
-fluxo inicial de autenticação e de uma área principal de
-gerenciamento financeiro.
+fluxo inicial de apresentação e autenticação, seguido pela
+área principal de gerenciamento financeiro.
 
-### Diagrama geral de navegação
+### Diagrama Geral de Navegação
 
 ```mermaid
 flowchart TD
@@ -473,17 +674,17 @@ flowchart TD
 
     Cards["💳 Meus cartões"]
     Details["📋 Detalhes do cartão"]
-    NewCard["➕ Adicionar cartão"]
+    Manual["➕ Cadastro manual"]
+    Physical["Solicitação física simulada"]
+    Virtual["Criação virtual fictícia"]
+    Confirmation["✅ Confirmação do cartão"]
 
-    Stats["📊 Visão financeira"]
-    Limit["🎚️ Gerenciamento de limite"]
-
+    Stats["📊 Status renda e limites"]
+    Payments["💸 Pagamentos mockados"]
     Purchases["🛍️ Compras e transações"]
 
-    Settings["⚙️ Configurações"]
-    Profile["👤 Perfil"]
-
-    Logout["🚪 Encerrar sessão"]
+    Settings["⚙️ Configurações e perfil"]
+    Logout["🚪 Confirmar saída"]
 
     Start --> Onboarding
     Onboarding --> Login
@@ -497,53 +698,70 @@ flowchart TD
 
     Home --> Cards
     Home --> Stats
+    Home --> Payments
     Home --> Purchases
-    Home --> NewCard
     Home --> Settings
 
     Cards --> Details
-    Cards --> NewCard
-    Cards --> Limit
+    Cards --> Manual
+    Cards --> Physical
+    Cards --> Virtual
 
-    Stats --> Limit
+    Manual --> Confirmation
+    Physical --> Confirmation
+    Virtual --> Confirmation
 
-    Settings --> Profile
     Settings --> Logout
-
-    Logout --> Login
+    Logout --> Onboarding
 
     style Start fill:#6E34B8,stroke:#51218D,color:#FFFFFF
     style Home fill:#6E34B8,stroke:#51218D,color:#FFFFFF
-    style Login fill:#E9D9FC,stroke:#6E34B8,color:#25113F
-    style Register fill:#E9D9FC,stroke:#6E34B8,color:#25113F
-    style Cards fill:#B48CE7,stroke:#6E34B8,color:#25113F
-    style Stats fill:#D5B9F5,stroke:#6E34B8,color:#25113F
-    style Auth fill:#FFF1D6,stroke:#D99528,color:#25113F
+    style Onboarding fill:#6E34B8,color:#FFFFFF
+    style Login fill:#E9D9FC,stroke:#6E34B8,color:#210B42
+    style Cards fill:#B48CE7,stroke:#6E34B8,color:#210B42
+    style Stats fill:#D5B9F5,stroke:#6E34B8,color:#210B42
+    style Auth fill:#FFF1D6,stroke:#D99528,color:#210B42
     style Logout fill:#FCE5E8,stroke:#D33C4A,color:#852330
 ```
+
+### 🧭 Tab Bar Personalizada
+
+A barra de navegação inferior possui:
+
+- Fundo roxo.
+- Curva superior personalizada.
+- Ícones próprios.
+- Botão central elevado para cartões.
+- Indicador de seleção com fundo branco.
+- Ícone selecionado em roxo.
+- Animação suave de seleção.
+- Sincronização do destaque ao retornar das telas internas.
+
+Parte dos itens abre telas pela navegação, enquanto
+Início e Meus cartões alternam o conteúdo principal.
 
 ---
 
 <a name="autenticacao"></a>
 
-## 🔐 Autenticação
+## 🔐 Autenticação e Perfil
 
-O Nubo utiliza o **Firebase Authentication** para gerenciamento
-da autenticação dos usuários.
+O Nubo utiliza Firebase Authentication para gerenciamento
+da autenticação e criação das contas.
 
-A aplicação possui integração com autenticação por e-mail
-e senha, além do Google Sign-In.
+### Métodos de Autenticação
 
-### Métodos de autenticação
+| Método | Tecnologia | Estado |
+|---|---|---|
+| E-mail e senha | Firebase Authentication | ✅ Integrado |
+| Cadastro | Firebase Authentication | ✅ Integrado |
+| Google | Google Sign-In e Firebase | ✅ Integrado |
+| Apple | Botão presente na interface | 🟡 Pendente |
+| Sessão local | SwiftData | ✅ Implementado |
 
-| Método | Tecnologia |
-|---|---|
-| E-mail e senha | Firebase Authentication |
-| Google | Google Sign-In for iOS |
-| Cadastro de conta | Firebase Authentication |
-| Gerenciamento de sessão | Modelo local `Session` |
+O cadastro também atualiza o nome do usuário no Firebase.
 
-### 🔄 Fluxo de autenticação com Google
+### 🔄 Fluxo de Autenticação com Google
 
 ```mermaid
 sequenceDiagram
@@ -557,40 +775,54 @@ sequenceDiagram
     participant H as HomeView
 
     U->>L: Seleciona entrar com Google
-
     L->>VM: Inicia autenticação
     VM->>G: Solicita credenciais
 
     G->>U: Apresenta seleção de conta
-    U-->>G: Seleciona e autoriza a conta
+    U-->>G: Seleciona e autoriza
 
-    G-->>VM: Retorna credencial Google
-    VM->>F: Autentica com a credencial
+    G-->>VM: Retorna tokens
+    VM->>F: Autentica com a credencial Google
 
     alt Autenticação bem-sucedida
 
         F-->>VM: Retorna usuário autenticado
         VM->>DB: Atualiza perfil e sessão local
         VM-->>L: Informa sucesso
-        L->>H: Acessa a carteira
+        L->>H: Apresenta a carteira
 
     else Falha na autenticação
 
         F-->>VM: Retorna erro
-        VM-->>L: Atualiza o estado de erro
+        VM-->>L: Atualiza estado de erro
         L-->>U: Apresenta mensagem
 
     end
 ```
 
-### Recursos associados à autenticação
+### 👤 Perfil do Usuário
 
-- ✅ Identificação dos usuários.
-- ✅ Cadastro de novas contas.
-- ✅ Integração com Google.
-- ✅ Gerenciamento do perfil local.
-- ✅ Associação dos dados ao identificador do usuário.
-- ✅ Gerenciamento de sessão.
+- O identificador do Firebase é utilizado como referência
+  do usuário local.
+- A sessão local registra o usuário ativo.
+- A foto selecionada é redimensionada para até 1024 pixels
+  no maior lado.
+- A imagem é convertida para JPEG antes da persistência.
+- A foto local é preservada em logins posteriores.
+- A alteração da foto não representa envio para um serviço
+  de armazenamento em nuvem.
+
+### 🚪 Encerramento da Sessão
+
+O fluxo de saída:
+
+1. Solicita confirmação.
+2. Limpa a sessão local.
+3. Solicita encerramento da sessão Firebase.
+4. Encerra a sessão Google.
+5. Retorna ao fluxo inicial.
+
+Sair da conta não apaga os dados locais associados ao usuário.
 
 ---
 
@@ -602,57 +834,95 @@ sequenceDiagram
 
 | Tecnologia | Descrição |
 |---|---|
-| ![Swift](https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white) | Linguagem principal da aplicação |
-| ![SwiftUI](https://img.shields.io/badge/SwiftUI-6E34B8?logo=swift&logoColor=white) | Construção das interfaces nativas |
+| ![Swift](https://img.shields.io/badge/Swift-F05138?logo=swift&logoColor=white) | Linguagem principal |
+| ![SwiftUI](https://img.shields.io/badge/SwiftUI-6E34B8?logo=swift&logoColor=white) | Interfaces, navegação e animações |
 | ![Xcode](https://img.shields.io/badge/Xcode-147EFB?logo=xcode&logoColor=white) | Ambiente de desenvolvimento |
 | ![iOS](https://img.shields.io/badge/iOS-000000?logo=apple&logoColor=white) | Plataforma de execução |
 
-### 💾 Persistência de Dados
+### ⚙️ Frameworks Nativos
+
+| Tecnologia | Finalidade |
+|---|---|
+| Observation | Gerenciamento de estado com `@Observable` |
+| Swift Concurrency | Operações assíncronas com `async/await` |
+| Foundation | Datas, moedas, modelos e rede |
+| URLSession | Comunicação com CardGenr |
+| PhotosUI | Seleção da imagem de perfil |
+| UIKit | Processamento de imagens e apresentação do login Google |
+| Security | Integração com Keychain |
+
+### 💾 Persistência
 
 | Tecnologia | Descrição |
 |---|---|
 | ![SwiftData](https://img.shields.io/badge/SwiftData-6E34B8?logo=swift&logoColor=white) | Modelagem e persistência local |
-| ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white) | Armazenamento utilizado pelo SwiftData |
-| ![Keychain](https://img.shields.io/badge/Keychain-333333?logo=apple&logoColor=white) | Armazenamento do CVV demonstrativo |
+| ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white) | Armazenamento local |
+| ![Keychain](https://img.shields.io/badge/Keychain-333333?logo=apple&logoColor=white) | Armazenamento do CVV fictício |
 
-### 🔐 Autenticação e Segurança
+### 🔐 Autenticação
 
 | Tecnologia | Descrição |
 |---|---|
-| ![Firebase](https://img.shields.io/badge/Firebase%20Authentication-FFCA28?logo=firebase&logoColor=black) | Autenticação dos usuários |
-| ![Firebase Core](https://img.shields.io/badge/Firebase%20Core-FFCA28?logo=firebase&logoColor=black) | Configuração e integração do Firebase |
-| ![Google](https://img.shields.io/badge/Google%20Sign--In-4285F4?logo=google&logoColor=white) | Autenticação com contas Google |
+| ![Firebase](https://img.shields.io/badge/FirebaseAuth-FFCA28?logo=firebase&logoColor=black) | Autenticação dos usuários |
+| ![FirebaseCore](https://img.shields.io/badge/FirebaseCore-FFCA28?logo=firebase&logoColor=black) | Inicialização do Firebase |
+| ![Google](https://img.shields.io/badge/GoogleSignIn-4285F4?logo=google&logoColor=white) | Autenticação Google |
 
 ### 🌐 Integrações
 
 | Tecnologia | Finalidade |
 |---|---|
 | CardGenr API | Geração de cartões fictícios |
-| Hunter.io Logos API | Consulta de logotipos dos estabelecimentos |
+| Hunter.io Logos API | Consulta de logotipos |
 
-### 🏗️ Arquitetura e Design
+### 🏗️ Arquitetura e Gerenciamento
 
-- MVVM — Model-View-ViewModel.
+- MVVM.
 - Repository Pattern.
+- Protocolos.
+- Injeção de dependências.
+- Gerenciamento de estados.
 - Separação de responsabilidades.
 - Componentização de interfaces.
-- Gerenciamento de estados.
-- Persistência local.
-- Animações nativas em SwiftUI.
+- Swift Package Manager.
 
 ### 🔧 Versionamento
 
 ![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
 ![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)
 
-- Git para controle de versão.
-- GitHub para hospedagem do código-fonte.
-- Organização colaborativa do desenvolvimento.
-- Revisão de código.
+- Git.
+- GitHub.
+- Desenvolvimento colaborativo.
+- Integração de branches.
+- Code review.
+
+### 📋 Configuração Atual do Projeto
+
+| Parâmetro | Configuração |
+|---|---|
+| SWIFT_VERSION | 5.0 |
+| Modo de linguagem | Swift 5 |
+| Isolamento padrão | MainActor |
+| Approachable Concurrency | Habilitado |
+| Plataformas | iOS e iOS Simulator |
+| Famílias de dispositivos | iPhone e iPad |
+| Deployment target | iOS 27.2 |
+| Dependências | Swift Package Manager |
+
+> [!NOTE]
+> O modo de linguagem Swift 5 não significa que um compilador
+> antigo seja suficiente.
+>
+> O projeto utiliza recursos recentes de Swift e SwiftUI
+> e necessita de um Xcode compatível com sua configuração,
+> formato e deployment target.
+>
+> A configuração para iPad não representa uma validação
+> completa da interface nesse dispositivo.
 
 ---
 
-<a name="integracoes-e-apis"></a>
+<a name="integracoes"></a>
 
 ## 🌐 Integrações e APIs
 
@@ -666,13 +936,13 @@ graph LR
 
     Nubo["📱 Nubo App"]
 
-    Firebase["🔥 Firebase Auth"]
+    Firebase["🔥 Firebase Authentication"]
     Google["Google Sign-In"]
     Cards["💳 CardGenr API"]
     Logos["🖼️ Hunter.io Logos API"]
 
-    Data[("💾 SwiftData")]
-    Keychain["🔐 iOS Keychain"]
+    Data[("SwiftData / SQLite")]
+    Keychain["🔐 Keychain"]
 
     Nubo <-->|Autenticação| Firebase
     Google -->|Credenciais| Firebase
@@ -680,15 +950,15 @@ graph LR
     Nubo <-->|Cartões fictícios| Cards
     Nubo <-->|Logotipos| Logos
 
-    Nubo <-->|Persistência| Data
-    Nubo <-->|CVV demonstrativo| Keychain
+    Nubo <-->|Persistência local| Data
+    Nubo <-->|CVV fictício| Keychain
 
     style Nubo fill:#6E34B8,stroke:#51218D,color:#FFFFFF
     style Firebase fill:#FFCA28,stroke:#F57C00,color:#222222
     style Google fill:#4285F4,stroke:#3367D6,color:#FFFFFF
-    style Cards fill:#E9D9FC,stroke:#6E34B8,color:#25113F
-    style Logos fill:#E9D9FC,stroke:#6E34B8,color:#25113F
-    style Data fill:#003B57,stroke:#003B57,color:#FFFFFF
+    style Cards fill:#E9D9FC,stroke:#6E34B8,color:#210B42
+    style Logos fill:#E9D9FC,stroke:#6E34B8,color:#210B42
+    style Data fill:#003B57,color:#FFFFFF
     style Keychain fill:#DDF4E5,stroke:#218A52,color:#174D30
 ```
 
@@ -702,21 +972,39 @@ API responsável pela geração de dados fictícios de cartões.
 https://cardgenr.com/api/v1/generate
 ```
 
-**Finalidade no projeto:**
+#### Configuração da Requisição
 
-- Geração de informações demonstrativas.
-- Apoio ao fluxo de cadastro de cartões.
-- Representação de cartões na carteira digital.
-- Utilização de dados fictícios durante o desenvolvimento.
+| Propriedade | Configuração |
+|---|---|
+| Método HTTP | GET |
+| Endpoint | `/api/v1/generate` |
+| Parâmetro `type` | Bandeira selecionada |
+| Parâmetro `count` | 1 |
+| Parâmetro `country` | BR |
+| Formato de resposta | JSON |
+| Timeout | 20 segundos |
+| Cliente HTTP | URLSession |
+| Bandeiras iniciais | Visa e Mastercard |
+
+#### Tratamento da Integração
+
+- Validação do status HTTP.
+- Decodificação da resposta JSON.
+- Tratamento de respostas inválidas.
+- Tratamento da ausência de cartões.
+- Utilização de dados fictícios.
+
+A integração participa da carga inicial de uma carteira
+sem cartões e dos fluxos de solicitação física e criação virtual.
 
 > [!IMPORTANT]
-> Os cartões gerados são fictícios e destinados à
-> demonstração e ao desenvolvimento da aplicação.
-> Não representam cartões bancários emitidos de verdade.
+> Os cartões gerados são destinados exclusivamente
+> à demonstração e ao desenvolvimento.
+> A geração não representa emissão de cartões bancários reais.
 
 ### 🖼️ Hunter.io Logos API
 
-API utilizada para consultar logotipos de estabelecimentos
+Responsável por consultar logotipos de estabelecimentos
 a partir de seus domínios.
 
 **Endpoint:**
@@ -725,7 +1013,13 @@ a partir de seus domínios.
 https://logos.hunter.io/{dominio}
 ```
 
-**Exemplos de domínios:**
+**Exemplo:**
+
+```text
+https://logos.hunter.io/netflix.com
+```
+
+#### Exemplos de Domínios
 
 | Estabelecimento | Domínio |
 |---|---|
@@ -736,84 +1030,89 @@ https://logos.hunter.io/{dominio}
 | Adidas | `adidas.com` |
 | PayPal | `paypal.com` |
 
-**Exemplo de URL:**
+#### Comportamento do Componente
 
-```text
-https://logos.hunter.io/netflix.com
-```
+O `TransactionMerchantLogo` utiliza `AsyncImage`.
 
-Essa integração contribui para a identificação visual
-dos estabelecimentos nas listas de compras e transações.
+- Apresenta indicador de carregamento.
+- Consulta o logotipo pelo domínio.
+- Utiliza imagem local em caso de falha, quando disponível.
+- Apresenta ícone padrão quando não existe outra imagem.
 
-### 🔥 Firebase Authentication
+### 🔥 Firebase e Google
 
-Responsável pela autenticação e gerenciamento das contas.
+As integrações são responsáveis pela autenticação
+e gerenciamento de contas.
 
-- Cadastro de usuários.
-- Login com e-mail e senha.
-- Autenticação integrada ao Google.
-- Identificação dos usuários autenticados.
+Os dados financeiros da carteira permanecem locais.
 
-### Resumo das integrações
-
-| Serviço | Finalidade | Tipo |
-|---|---|---|
-| Firebase Authentication | Autenticação | Serviço externo |
-| Firebase Core | Inicialização do Firebase | SDK |
-| Google Sign-In | Autenticação Google | SDK |
-| CardGenr | Geração de cartões fictícios | API |
-| Hunter.io Logos | Consulta de logotipos | API |
-| SwiftData | Persistência | Framework nativo |
-| Keychain | Armazenamento protegido | Serviço nativo |
+A utilização do Firebase Authentication não implica
+sincronização financeira com Firestore ou outro banco remoto.
 
 ---
 
-<a name="banco-de-dados"></a>
+<a name="banco"></a>
 
 ## 🗄️ Banco de Dados
 
 ### 📌 Configuração Geral
 
-O banco de dados utiliza **SwiftData com armazenamento SQLite**.
+A persistência utiliza **SwiftData com armazenamento SQLite**.
 
-A persistência é organizada localmente no dispositivo,
-com separação lógica dos registros por usuário.
+O schema é centralizado em `AppDatabase`.
 
-Os relacionamentos utilizam identificadores em texto,
-facilitando a organização dos registros e permitindo uma
-possível evolução futura para armazenamento externo.
+Os registros são organizados por usuário, utilizando
+identificadores como:
 
-### Principais características
+- `userID`
+- `cardID`
+- `accountID`
 
-- ✅ Persistência local.
-- ✅ Organização dos dados por usuário.
-- ✅ Relacionamentos por identificadores.
-- ✅ Valores monetários armazenados em centavos.
-- ✅ Separação dos dados financeiros.
-- ✅ Armazenamento parcial da numeração dos cartões.
-- ✅ Utilização do Keychain para o CVV demonstrativo.
+Essas associações representam relacionamentos lógicos,
+não necessariamente chaves estrangeiras físicas
+ou relacionamentos automáticos do SwiftData.
 
-### 📦 Entidades
+### 📦 Entidades Persistidas
 
 | Entidade | Responsabilidade |
 |---|---|
-| `UserProfile` | Dados e identificação do usuário |
-| `Session` | Gerenciamento da sessão local |
-| `Account` | Informações da conta financeira |
-| `Card` | Dados dos cartões cadastrados |
-| `CardPreferences` | Preferências individuais dos cartões |
-| `Transaction` | Registro de movimentações financeiras |
-| `Transfer` | Registro de transferências |
-| `Notification` | Armazenamento de notificações |
-| `CardRequest` | Controle de solicitações de cartões |
+| `UserProfileEntity` | Nome, e-mail, provedor e foto |
+| `SessionEntity` | Referência ao usuário ativo |
+| `AccountEntity` | Conta e saldo local |
+| `CardEntity` | Dados dos cartões |
+| `CardPreferencesEntity` | Preferências individuais |
+| `TransactionEntity` | Movimentações financeiras |
+| `TransferEntity` | Transferências demonstrativas |
+| `NotificationEntity` | Notificações persistidas |
+| `CardRequestEntity` | Solicitações de cartão físico |
+
+### Modelos de Domínio
+
+Entre os modelos de domínio estão:
+
+- `UserProfile`
+- `WalletAccount`
+- `WalletCard`
+- `WalletTransaction`
+- `WalletTransfer`
+- `WalletNotification`
+- `PhysicalCardRequest`
 
 ### 📐 Diagrama de Classes
 
+O diagrama apresenta a modelagem lógica descrita
+na documentação original, utilizando os nomes das
+entidades persistidas identificadas no projeto.
+
+Consulte os arquivos em `Persistence/Entities`
+para conferir as declarações atuais.
+
 ```mermaid
 classDiagram
+
     direction LR
 
-    class UserProfile {
+    class UserProfileEntity {
         +String id
         +String name
         +String email
@@ -823,13 +1122,13 @@ classDiagram
         +Date lastLoginAt
     }
 
-    class Session {
+    class SessionEntity {
         +String key
         +String? userID
         +Date? signedInAt
     }
 
-    class Account {
+    class AccountEntity {
         +String id
         +String userID
         +String bankName
@@ -838,7 +1137,7 @@ classDiagram
         +Date updatedAt
     }
 
-    class Card {
+    class CardEntity {
         +String id
         +String userID
         +String brand
@@ -853,7 +1152,7 @@ classDiagram
         +Date createdAt
     }
 
-    class CardPreferences {
+    class CardPreferencesEntity {
         +String cardID
         +String userID
         +Bool onlinePayments
@@ -863,7 +1162,7 @@ classDiagram
         +Date updatedAt
     }
 
-    class Transaction {
+    class TransactionEntity {
         +String id
         +String userID
         +String accountID
@@ -878,7 +1177,7 @@ classDiagram
         +Date date
     }
 
-    class Transfer {
+    class TransferEntity {
         +String id
         +String userID
         +String accountID
@@ -891,7 +1190,7 @@ classDiagram
         +Date createdAt
     }
 
-    class Notification {
+    class NotificationEntity {
         +String id
         +String userID
         +String title
@@ -902,7 +1201,7 @@ classDiagram
         +Bool isRead
     }
 
-    class CardRequest {
+    class CardRequestEntity {
         +String id
         +String userID
         +String? cardID
@@ -911,30 +1210,27 @@ classDiagram
         +Date updatedAt
     }
 
-    UserProfile "1" --> "0..1" Account : possui
-    UserProfile "1" --> "0..*" Card : possui
-    UserProfile "1" --> "0..*" Transaction : possui
-    UserProfile "1" --> "0..*" Transfer : realiza
-    UserProfile "1" --> "0..*" Notification : recebe
-    UserProfile "1" --> "0..*" CardRequest : solicita
+    UserProfileEntity "1" --> "0..1" AccountEntity : possui
+    UserProfileEntity "1" --> "0..*" CardEntity : possui
+    UserProfileEntity "1" --> "0..*" TransactionEntity : possui
+    UserProfileEntity "1" --> "0..*" TransferEntity : realiza
+    UserProfileEntity "1" --> "0..*" NotificationEntity : recebe
+    UserProfileEntity "1" --> "0..*" CardRequestEntity : solicita
 
-    Session "0..1" --> "1" UserProfile : identifica
+    SessionEntity "0..1" --> "1" UserProfileEntity : identifica
 
-    Card "1" --> "1" CardPreferences : possui
+    CardEntity "1" --> "1" CardPreferencesEntity : possui
 
-    Account "1" --> "0..*" Transaction : movimenta
+    AccountEntity "1" --> "0..*" TransactionEntity : movimenta
 
-    Transfer "1" --> "0..1" Transaction : gera
+    TransferEntity "1" --> "0..1" TransactionEntity : gera
 
-    CardRequest "0..*" --> "0..1" Card : utiliza
+    CardRequestEntity "0..*" --> "0..1" CardEntity : utiliza
 
-    Card "0..1" --> "0..*" Transaction : registra
+    CardEntity "0..1" --> "0..*" TransactionEntity : registra
 ```
 
 ### 🔗 Diagrama Entidade-Relacionamento
-
-Visão simplificada dos relacionamentos lógicos
-entre as entidades do projeto.
 
 ```mermaid
 erDiagram
@@ -952,95 +1248,32 @@ erDiagram
     CARD o|--o{ CARD_REQUEST : associa
 
     ACCOUNT ||--o{ TRANSACTION : movimenta
-
     TRANSFER ||--o| TRANSACTION : gera
-
-    USER_PROFILE {
-        string id PK
-        string name
-        string email
-        string providerRaw
-        datetime createdAt
-    }
-
-    SESSION {
-        string key PK
-        string userID
-        datetime signedInAt
-    }
-
-    ACCOUNT {
-        string id PK
-        string userID
-        string bankName
-        string currencyCode
-        int balanceCents
-    }
-
-    CARD {
-        string id PK
-        string userID
-        string brand
-        string last4
-        string holderName
-        int creditLimitCents
-        string status
-        boolean isVirtual
-    }
-
-    CARD_PREFERENCES {
-        string cardID
-        string userID
-        boolean onlinePayments
-        boolean contactlessPayments
-        boolean atmWithdrawals
-        boolean isBlocked
-    }
-
-    TRANSACTION {
-        string id PK
-        string userID
-        string accountID
-        string cardID
-        string merchant
-        int amountCents
-        string category
-        datetime date
-    }
-
-    TRANSFER {
-        string id PK
-        string userID
-        string accountID
-        string transactionID
-        int amountCents
-        string statusRaw
-    }
-
-    NOTIFICATION {
-        string id PK
-        string userID
-        string title
-        string message
-        boolean isRead
-    }
-
-    CARD_REQUEST {
-        string id PK
-        string userID
-        string cardID
-        string statusRaw
-    }
 ```
 
-> Os relacionamentos e identificadores representados acima
-> descrevem a modelagem lógica. O diagrama não representa
-> necessariamente chaves estrangeiras físicas do SQLite.
+### 👥 Organização dos Dados por Usuário
 
-### 💰 Representação de valores monetários
+- As consultas dos repositórios consideram o usuário ativo.
+- O identificador Firebase associa o perfil aos registros locais.
+- Sem sessão local, a camada de dados utiliza
+  o identificador de demonstração.
+- Uma conta local é criada quando necessária.
+- Os dados de diferentes usuários permanecem
+  logicamente separados.
+- Essa separação não substitui regras de autorização
+  de um backend.
 
-Os valores financeiros são armazenados em centavos,
-utilizando números inteiros.
+### 💰 Representação Monetária
+
+Os valores financeiros persistidos utilizam números
+inteiros em centavos.
+
+O tipo `Money` realiza:
+
+- Conversão entre centavos e Decimal.
+- Arredondamento.
+- Formatação em BRL.
+- Utilização do locale `pt_BR`.
 
 | Valor apresentado | Valor armazenado |
 |---|---:|
@@ -1050,70 +1283,250 @@ utilizando números inteiros.
 | R$ 5.896,00 | `589600` |
 | R$ 50.000,00 | `5000000` |
 
-Essa abordagem facilita a representação de valores monetários
+Essa abordagem permite representar valores monetários
 sem depender diretamente de números de ponto flutuante
-para o armazenamento.
+para a persistência.
 
-### 🗂️ Organização dos dados por usuário
+### ⚠️ Fallbacks de Persistência
 
-```mermaid
-graph TD
+| Falha | Alternativa | Consequência |
+|---|---|---|
+| Banco em disco indisponível | Banco em memória | Alterações não sobrevivem ao encerramento |
+| Keychain indisponível | Armazenamento de segredos em memória | CVV fictício não permanece após encerrar |
 
-    Auth["Firebase Authentication"]
-
-    Auth --> User1["👤 Usuário A"]
-    Auth --> User2["👤 Usuário B"]
-
-    User1 --> Data1["Dados vinculados ao userID A"]
-    User2 --> Data2["Dados vinculados ao userID B"]
-
-    Data1 --> A1["Conta A"]
-    Data1 --> C1["Cartões A"]
-    Data1 --> T1["Transações A"]
-
-    Data2 --> A2["Conta B"]
-    Data2 --> C2["Cartões B"]
-    Data2 --> T2["Transações B"]
-
-    style Auth fill:#FFCA28,stroke:#F57C00,color:#222222
-    style User1 fill:#6E34B8,color:#FFFFFF
-    style User2 fill:#6E34B8,color:#FFFFFF
-    style Data1 fill:#E9D9FC,stroke:#6E34B8,color:#25113F
-    style Data2 fill:#E9D9FC,stroke:#6E34B8,color:#25113F
-```
-
-A associação dos registros ao `userID` permite
-organizar os dados correspondentes a cada perfil.
-
-Para informações adicionais, consulte a
-[Documentação do Banco de Dados](docs/BANCO_DE_DADOS.md).
+Os motivos das falhas são registrados no console
+para auxiliar o diagnóstico.
 
 ---
 
-<a name="seguranca-e-privacidade"></a>
+<a name="regras"></a>
+
+## 📊 Regras Financeiras e Dados Demonstrativos
+
+### 🎚️ Gerenciamento de Limites
+
+| Regra | Valor ou comportamento |
+|---|---|
+| Limite mínimo | R$ 1,00 |
+| Limite máximo | R$ 50.000,00 |
+| Limite padrão de novos cartões | R$ 50.000,00 |
+| Validação | Novo limite não pode ser inferior ao utilizado |
+| Persistência | Individual por cartão |
+| Rascunho de alteração | Separado por cartão |
+| Cancelamento | Descarta os rascunhos de edição |
+
+### Cálculo do Crédito Utilizado
+
+```text
+Crédito utilizado =
+    soma das despesas associadas ao cartão
+```
+
+```text
+Limite disponível =
+    max(0, limite total - crédito utilizado)
+```
+
+```text
+Percentual utilizado =
+    (crédito utilizado / limite total) × 100
+```
+
+Na Home, a fração visual da barra é limitada
+ao intervalo de 0% a 100%.
+
+O cálculo atual não implementa:
+
+- Fechamento de fatura.
+- Compensação de pagamentos.
+- Parcelamento.
+- Recomposição de limite por instituição financeira.
+
+### Fluxo de Alteração do Limite
+
+```mermaid
+flowchart TD
+
+    Select["Selecionar cartão"]
+
+    Used["Calcular despesas associadas"]
+    Total["Consultar limite total"]
+
+    Available["Calcular disponível e percentual"]
+
+    Edit["Editar novo limite"]
+
+    Validation{"Dentro da faixa permitida e não inferior ao utilizado?"}
+
+    Success["✅ Salvar limite individual"]
+    Error["❌ Informar valor inválido"]
+
+    Select --> Used
+    Select --> Total
+
+    Used --> Available
+    Total --> Available
+
+    Available --> Edit
+
+    Edit --> Validation
+
+    Validation -->|Sim| Success
+    Validation -->|Não| Error
+
+    style Select fill:#6E34B8,color:#FFFFFF
+    style Validation fill:#FFF1D6,color:#210B42
+    style Success fill:#DDF4E5,stroke:#218A52,color:#174D30
+    style Error fill:#FCE5E8,stroke:#D33C4A,color:#852330
+```
+
+### 💳 Categorias Visuais dos Cartões
+
+O Nubo utiliza três categorias visuais principais.
+
+![Platinum](https://img.shields.io/badge/Nubo-Platinum-6E34B8?style=for-the-badge)
+![Black](https://img.shields.io/badge/Nubo-Black-181818?style=for-the-badge)
+![Infinite](https://img.shields.io/badge/Nubo-Infinite-5754B5?style=for-the-badge)
+
+| Categoria | Identificação |
+|---|---|
+| Nubo Platinum | Categoria visual de apresentação |
+| Nubo Black | Categoria visual de apresentação |
+| Nubo Infinite | Categoria visual de apresentação |
+
+A aparência é derivada do identificador aleatório
+persistido do cartão.
+
+Dessa forma, a categoria visual permanece estável
+entre telas e execuções sem exigir um campo adicional
+no banco de dados.
+
+Essas categorias não representam produtos
+financeiros contratados.
+
+### 🛍️ Geração de Transações Demonstrativas
+
+O `SampleCardTransactionSeeder` cria compras fictícias
+associadas aos cartões.
+
+| Propriedade | Configuração |
+|---|---|
+| Quantidade | Entre 1 e 20 compras por geração |
+| Valor mínimo | R$ 10,00 |
+| Valor máximo | R$ 300,00 |
+| Período | Últimos 90 dias |
+| Estabelecimentos | Dados de exemplo |
+| Categorias | Dados de exemplo |
+| Domínios | Dados de exemplo |
+
+Os registros podem ser gerados:
+
+- Durante o cadastro de um cartão.
+- Durante a carga de cartões sem transações.
+
+### 📈 Gráfico de Compras
+
+A tela Status renda:
+
+- Agrupa compras por mês.
+- Distribui os valores em cinco grupos semanais.
+- Permite selecionar meses.
+
+Quando não existem compras no período,
+o gráfico pode gerar valores simulados estáveis,
+identificados na interface.
+
+Os valores simulados:
+
+- Não são persistidos como transações.
+- Não são contabilizados no crédito utilizado.
+
+### 💸 Pagamentos Mockados
+
+A `PaymentsView` utiliza dados próprios em memória,
+separados dos repositórios financeiros.
+
+| Período | Total pago | Comparação aproximada |
+|---|---:|---:|
+| Outubro de 2026 | R$ 400,00 | -11% |
+| Novembro de 2026 | R$ 516,14 | +29% |
+| Dezembro de 2026 | R$ 454,20 | -12% |
+
+Setembro fornece a base de comparação para outubro.
+
+### Cálculo da Variação Mensal
+
+```text
+Variação percentual =
+
+    ((Total atual - Total anterior) / Total anterior) × 100
+```
+
+### Regras da Tela de Pagamentos
+
+- Somente pagamentos realizados integram o total pago.
+- Pagamentos agendados são contabilizados separadamente.
+- Os filtros atuam sobre o histórico do mês selecionado.
+- O resumo mensal permanece independente dos filtros.
+- Sem total anterior positivo, a interface informa
+  a ausência de uma base válida de comparação.
+- Selecionar outro mês não executa pagamentos.
+- Os dados mockados não alteram o banco de dados.
+
+---
+
+<a name="seguranca"></a>
 
 ## 🛡️ Segurança e Privacidade
 
-O projeto utiliza mecanismos de autenticação e armazenamento
-do ecossistema Apple, buscando reduzir a exposição
-desnecessária de informações sensíveis no contexto demonstrativo.
+O projeto utiliza mecanismos de autenticação
+e armazenamento do ecossistema Apple,
+com foco na organização das informações
+no contexto demonstrativo.
 
-### 🔐 Organização das informações
+### 🔐 Organização das Informações
 
-| Informação | Armazenamento |
+| Informação | Armazenamento ou tratamento |
 |---|---|
 | Dados do perfil | SwiftData |
-| Identificador do usuário | Firebase e persistência local |
+| Foto do usuário | SwiftData |
 | Sessão local | SwiftData |
-| Informações da conta | SwiftData |
+| Identificador do usuário | Firebase e persistência local |
+| Dados da conta | SwiftData |
 | Dados dos cartões | SwiftData |
-| Preferências dos cartões | SwiftData |
+| Preferências | SwiftData |
 | Transações | SwiftData |
-| Últimos quatro dígitos | SwiftData |
-| Número completo do cartão | Não armazenado no SQLite |
-| CVV dos cartões fictícios | iOS Keychain |
+| Solicitações | SwiftData |
+| Últimos quatro dígitos | Entidade do cartão |
+| Número completo | Não persistido na entidade do cartão |
+| CVV fictício | Keychain, com memória como fallback |
+| Senha da conta | Encaminhada ao Firebase |
 
-### Diagrama de armazenamento
+O schema local não possui um campo destinado
+ao armazenamento da senha de login.
+
+O número completo do cartão pode existir temporariamente
+em memória durante o cadastro, a resposta da API
+e a confirmação do cartão.
+
+### 🔑 Armazenamento do CVV Fictício
+
+O `CardSecretStore` abstrai o armazenamento
+das informações demonstrativas de segurança.
+
+A configuração do Keychain indicada pelo projeto é:
+
+```swift
+kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+```
+
+A entidade persistida do cartão não possui um campo de CVV.
+
+O modelo de apresentação pode receber o CVV fictício
+recuperado do armazenamento de segredos para exibição
+nos detalhes ou no verso do cartão.
+
+### Diagrama de Armazenamento
 
 ```mermaid
 flowchart TD
@@ -1121,105 +1534,206 @@ flowchart TD
     App["📱 Nubo"]
 
     App --> Auth["🔐 Autenticação"]
-    App --> Local["💾 Dados locais"]
-    App --> Sensitive["🛡️ CVV demonstrativo"]
+    App --> Repositories["Repositories"]
 
     Auth --> Firebase["Firebase Authentication"]
 
-    Local --> SwiftData["SwiftData"]
+    Repositories --> SwiftData["SwiftData"]
     SwiftData --> SQLite[("SQLite")]
 
-    Sensitive --> Keychain["iOS Keychain"]
+    Repositories --> SecretStore["CardSecretStore"]
+    SecretStore --> Keychain["iOS Keychain"]
 
     SQLite --> Profile["Perfis e contas"]
-    SQLite --> Cards["Cartões e últimos 4 dígitos"]
+    SQLite --> Cards["Cartões e últimos quatro dígitos"]
     SQLite --> Transactions["Transações"]
     SQLite --> Preferences["Preferências"]
+
+    SecretStore -.-> Memory["Fallback em memória"]
+    SwiftData -.-> Memory
 
     style App fill:#6E34B8,color:#FFFFFF
     style Firebase fill:#FFCA28,color:#222222
     style SQLite fill:#003B57,color:#FFFFFF
     style Keychain fill:#DDF4E5,stroke:#218A52,color:#174D30
+    style Memory fill:#FFF1D6,color:#210B42
 ```
 
-### Práticas adotadas no projeto
+### Cuidados Implementados
 
-- ✅ Autenticação centralizada.
-- ✅ Associação dos registros aos usuários.
-- ✅ Separação entre dados financeiros e CVV demonstrativo.
-- ✅ Armazenamento parcial da numeração dos cartões.
-- ✅ Utilização do Keychain.
-- ✅ Verificação da persistência e das regras de dados.
+- ✅ Consultas pelo usuário ativo.
+- ✅ Organização lógica dos dados.
+- ✅ Numeração mascarada na carteira.
+- ✅ Confirmação de exclusão do cartão.
+- ✅ Confirmação de saída da conta.
+- ✅ Retorno do cartão à frente quando a cena
+  deixa de estar ativa.
+- ✅ Separação do CVV fictício dos demais registros.
+- ✅ Tratamento de fallback.
+
+### Limitações da Implementação
+
+- Não há autenticação biométrica implementada
+  para revelar o CVV.
+- Não há garantia documentada de criptografia adicional
+  do banco SQLite pela aplicação.
+- O armazenamento em memória pode ser utilizado
+  como fallback do Keychain.
+- Os avisos visuais não são notificações push.
+- A persistência local não implica sincronização em nuvem.
 
 > [!WARNING]
-> O armazenamento de CVV descrito nesta documentação é
-> destinado exclusivamente aos cartões fictícios do projeto.
-> O Nubo não deve ser utilizado para armazenar CVVs reais.
-> Uma aplicação financeira de produção exige uma avaliação
-> específica de segurança, privacidade e conformidade.
+> Devem ser utilizados exclusivamente cartões e CVVs fictícios.
+>
+> Esta implementação demonstrativa não deve ser utilizada
+> como solução para custódia de informações reais
+> de cartões ou para operações financeiras de produção.
 
 ---
 
-<a name="ui-ux"></a>
+<a name="design"></a>
 
 ## 🎨 UI/UX e Identidade Visual
 
-A identidade visual do Nubo foi desenvolvida com foco em
-simplicidade, modernidade e organização das informações.
+A identidade visual do Nubo foi desenvolvida
+com foco em simplicidade, modernidade,
+organização das informações e navegação fluida.
 
-O design combina elementos visuais de fintechs modernas
+O design combina uma identidade própria de fintech
 com componentes nativos do iOS.
 
-### 🎨 Paleta de identidade visual
+### 🎨 Paleta de Cores
 
 | Cor | Hexadecimal | Aplicação |
 |---|---|---|
-| ![Primary](https://img.shields.io/badge/Color-6E34B8?color=6E34B8) | `#6E34B8` | Roxo principal da aplicação |
-| ![White](https://img.shields.io/badge/Color-FFFFFF?color=FFFFFF) | `#FFFFFF` | Fundos e contraste |
+| ![Primary](https://img.shields.io/badge/Primary-6E34B8?color=6E34B8) | `#6E34B8` | Botões, Tab Bar e destaques |
+| ![Text](https://img.shields.io/badge/Text-210B42?color=210B42) | `#210B42` | Texto principal |
+| ![Fields](https://img.shields.io/badge/Fields-F0F0F5?color=F0F0F5) | `#F0F0F5` | Fundo dos campos |
+| ![White](https://img.shields.io/badge/White-FFFFFF?color=FFFFFF) | `#FFFFFF` | Fundos e contraste |
 
 ### ✨ Direção de Design
 
 - Interface minimalista.
-- Identidade visual personalizada.
+- Identidade roxa personalizada.
 - Cartões com artes e gradientes.
 - Hierarquia das informações financeiras.
 - Ícones de fácil identificação.
 - Componentes arredondados.
-- Experiência de navegação integrada.
+- Navegação inferior personalizada.
 - Animações e microinterações.
+- Continuidade visual entre as interfaces.
 
-### 🎬 Experiência de movimento
+### 🎬 Sistema de Movimento
 
-As animações fazem parte da proposta visual do aplicativo,
-com o objetivo de melhorar a percepção de continuidade
-entre as interfaces.
-
-Entre os conceitos trabalhados estão:
-
-- Apresentação animada da tela inicial.
-- Transições entre telas.
-- Seleção horizontal de cartões.
-- Apresentação de cartões empilhados.
-- Interações com componentes financeiros.
-- Feedback visual nas ações do usuário.
-
-### 📱 Interfaces do aplicativo
-
-| Interface | Objetivo de UX |
+| Animação ou interação | Aplicação |
 |---|---|
-| Onboarding | Apresentar a identidade e proposta do Nubo |
-| Login | Simplificar o acesso à conta |
-| Cadastro | Facilitar a criação de conta |
-| Home | Centralizar as informações relevantes |
-| Meus cartões | Organizar a carteira digital |
-| Detalhes | Facilitar a consulta dos dados |
-| Estatísticas | Apresentar informações financeiras |
-| Compras | Organizar o histórico de transações |
-| Configurações | Centralizar as preferências |
+| Animated Background | Tela de abertura |
+| Horizontal Card Carousel | Home |
+| Interactive Card Stack | Meus cartões |
+| Interactive Card Stack | Status renda |
+| Spring Animation | Seleção dos cartões |
+| Rotação sutil | Durante o arraste |
+| Indicadores de seleção | Seleção dos cartões |
+| Feedback tátil | Troca de cartão |
+| Zoom Transition | Abertura dos detalhes |
+| Card Flip | Frente e verso do cartão |
+| Animated Progress Bar | Utilização do limite |
+| Animated Tab Selection | Navegação inferior |
+| Animated Notices | Confirmação das operações |
+
+### 💳 Interactive Card Stack
+
+A pilha interativa de cartões utiliza:
+
+- Cartão selecionado em primeiro plano.
+- Cartões secundários com profundidade visual.
+- Redução de escala.
+- Reorganização da pilha.
+- Seleção por toque.
+- Seleção por arraste.
+- Seleção pelos indicadores.
+- Rotação sutil durante o gesto.
+- Animação de mola.
+- Resposta da mola de 0,48 segundo.
+- Feedback tátil.
+
+O componente é reutilizado nas telas
+Meus cartões e Status renda.
+
+### 🏠 Home Card Carousel
+
+A Home utiliza um carrossel horizontal
+para apresentação das informações financeiras.
+
+A seleção altera o cartão apresentado
+e as informações associadas a ele.
+
+Entre os elementos apresentados estão:
+
+- Categoria visual.
+- Bandeira.
+- Numeração parcial.
+- Limite total.
+- Percentual utilizado.
+- Barra de utilização.
+- Transações recentes.
+
+### 👋 Saudação Dinâmica
+
+A Home utiliza o fuso:
+
+```text
+America/Sao_Paulo
+```
+
+| Horário | Saudação |
+|---|---|
+| 05:00 às 11:59 | Bom dia |
+| 12:00 às 17:59 | Boa tarde |
+| Demais horários | Boa noite |
+
+### 🔔 Avisos e Feedback Visual
+
+O `CardRequestNoticeModifier` apresenta
+avisos de confirmação para:
+
+- Cadastro de cartão.
+- Criação de cartão virtual.
+- Solicitação de cartão físico.
+- Bloqueio.
+- Desbloqueio.
+- Exclusão.
+- Atualização de limite.
+
+Os avisos podem ser fechados manualmente
+e desaparecem automaticamente após
+aproximadamente seis segundos.
+
+### ♿ Acessibilidade
+
+O código inclui:
+
+- Labels de acessibilidade.
+- Valores de acessibilidade.
+- Identificação do item selecionado.
+- Ações ajustáveis para troca de cartões.
+- Agrupamento de informações relacionadas.
+- Tratamento de Reduzir Movimento.
+- Áreas de toque ampliadas em diversos controles.
+
+Esses recursos não representam uma certificação
+completa de acessibilidade.
+
+Ainda é necessária uma avaliação abrangente de:
+
+- VoiceOver.
+- Contraste.
+- Dynamic Type.
+- Interação por tecnologias assistivas.
 
 ---
 
-<a name="como-executar"></a>
+<a name="executar"></a>
 
 ## 🚀 Como Executar
 
@@ -1228,140 +1742,225 @@ Entre os conceitos trabalhados estão:
 Certifique-se de possuir:
 
 - ✅ Computador com macOS.
-- ✅ Xcode instalado.
 - ✅ Git instalado.
-- ✅ Simulador de iPhone ou dispositivo compatível.
+- ✅ Xcode compatível com o projeto.
+- ✅ SDK compatível com o deployment target.
+- ✅ Simulador compatível ou dispositivo físico.
 - ✅ Conexão com a internet.
-- ✅ Acesso ao repositório.
 - ✅ Configuração válida do Firebase.
+- ✅ Configuração de assinatura para dispositivo físico.
 
-### 📥 Passo 1 — Clonar o repositório
+O deployment target informado na configuração
+atual do projeto é iOS 27.2.
+
+### 📥 Passo 1 — Clonar o Repositório
 
 Abra o Terminal e execute:
 
 ```bash
 git clone https://github.com/taniacsrocha/nubo.git
+
 cd nubo
 ```
 
-### 🔄 Passo 2 — Verificar a branch
+### 🔄 Passo 2 — Selecionar a Branch
 
 ```bash
-git fetch --all --prune
+git fetch origin
+
+git switch develop
+
+git pull --ff-only origin develop
+```
+
+Para consultar as branches:
+
+```bash
 git branch -a
 ```
 
-Certifique-se de estar na branch que contém os
-arquivos do aplicativo.
+### 📂 Passo 3 — Abrir o Projeto
 
-### 📂 Passo 3 — Abrir o projeto
-
-Na raiz do repositório, execute:
-
-```bash
-open nubo/nubo.xcodeproj/project.xcworkspace
-```
-
-Ou abra diretamente o projeto:
+Na raiz do repositório:
 
 ```bash
 open nubo/nubo.xcodeproj
 ```
 
-Também é possível abrir o projeto manualmente pelo Xcode.
+Também é possível abrir o workspace:
 
-### 📦 Passo 4 — Resolver as dependências
+```bash
+open nubo/nubo.xcodeproj/project.xcworkspace
+```
 
-Aguarde o Xcode realizar a resolução dos pacotes
-Swift utilizados pelo projeto.
+### 📦 Passo 4 — Resolver as Dependências
 
-As dependências incluem:
+Aguarde o Xcode realizar a resolução das dependências
+pelo Swift Package Manager.
 
-- Firebase Authentication.
-- Firebase Core.
-- Google Sign-In for iOS.
+Os produtos utilizados diretamente incluem:
 
-Caso seja necessário resolver os pacotes novamente,
-utilize as opções de gerenciamento de pacotes do Xcode.
+- FirebaseAuth.
+- FirebaseCore.
+- GoogleSignIn.
 
-### 📱 Passo 5 — Selecionar um simulador
+Outros pacotes presentes no grafo de dependências
+podem ser dependências transitivas desses SDKs.
+
+### 🔥 Passo 5 — Configurar Firebase e Google
+
+Os arquivos de configuração incluem:
+
+```text
+nubo/nubo/GoogleService-Info.plist
+
+nubo/nubo/Info.plist
+```
+
+Verifique:
+
+- Bundle Identifier correspondente ao aplicativo Firebase.
+- Provedor de autenticação por e-mail e senha.
+- Provedor de autenticação Google.
+- Client ID válido.
+- URL Scheme correspondente ao `REVERSED_CLIENT_ID`.
+- Inclusão do arquivo de configuração no target.
+
+O aplicativo encaminha URLs de retorno
+ao Google Sign-In.
+
+> [!IMPORTANT]
+> Alterações no Bundle Identifier podem exigir
+> o cadastro de um novo aplicativo no Firebase Console
+> e a obtenção de um novo GoogleService-Info.plist.
+
+### 📱 Passo 6 — Selecionar o Simulador
 
 Na barra superior do Xcode:
 
-1. Selecione o Scheme do aplicativo.
-2. Escolha um simulador de iPhone compatível.
-3. Aguarde a inicialização do dispositivo.
+1. Selecione o scheme `nubo`.
+2. Escolha um simulador compatível.
+3. Aguarde sua inicialização.
 
-### ▶️ Passo 6 — Executar o aplicativo
+Também é possível executar em um dispositivo físico
+com a assinatura devidamente configurada.
 
-Utilize o atalho:
+### ▶️ Passo 7 — Compilar e Executar
+
+Para compilar:
+
+```text
+Command + B
+```
+
+Para executar:
 
 ```text
 Command + R
 ```
 
-Ou clique no botão **Run** do Xcode.
-
-### 🔥 Configuração do Firebase
-
-O projeto possui o arquivo de configuração:
-
-```text
-nubo/nubo/GoogleService-Info.plist
-```
-
-Esse arquivo contém as informações necessárias
-para a configuração atual do Firebase.
-
-> [!IMPORTANT]
-> A execução com outro Bundle Identifier pode exigir
-> o cadastro de um novo aplicativo no Firebase Console
-> e a obtenção de um novo GoogleService-Info.plist.
-
-### ✅ Verificação da instalação
-
-Após iniciar a aplicação, verifique:
-
-| Componente | Resultado esperado |
-|---|---|
-| Inicialização | Tela de abertura apresentada |
-| Navegação | Acesso à tela de login |
-| Firebase | Autenticação disponível |
-| Cadastro | Criação de conta disponível |
-| Carteira | Apresentação da Home após autenticação |
-| SwiftData | Persistência dos dados locais |
-| CardGenr | Geração de cartões fictícios com internet |
-| Hunter.io | Consulta de logotipos com internet |
-
-### ⌨️ Atalhos úteis do Xcode
+### ⌨️ Atalhos Úteis do Xcode
 
 | Atalho | Funcionalidade |
 |---|---|
-| `Cmd + R` | Executar o aplicativo |
-| `Cmd + B` | Compilar o projeto |
-| `Cmd + .` | Interromper a execução |
-| `Cmd + Shift + K` | Limpar a compilação |
+| `Cmd + R` | Executar aplicativo |
+| `Cmd + B` | Compilar projeto |
+| `Cmd + .` | Interromper execução |
+| `Cmd + Shift + K` | Limpar compilação |
 | `Cmd + 0` | Mostrar ou ocultar navegador |
-| `Cmd + Shift + Y` | Mostrar ou ocultar console |
+| `Cmd + Shift + Y` | Área de depuração |
+
+### ✅ Verificação da Instalação
+
+| Componente | Resultado esperado |
+|---|---|
+| Inicialização | Apresentação do onboarding |
+| Autenticação | Login ou cadastro |
+| Home | Perfil, limite e cartões |
+| Carteira | Separação física e virtual |
+| SwiftData | Persistência quando não há fallback |
+| CardGenr | Geração de cartões fictícios |
+| Hunter.io | Logotipos ou fallback |
+| Pagamentos | Seleção de meses e filtros |
+
+### 🔧 Diagnóstico
+
+| Problema | O que verificar |
+|---|---|
+| Firebase não configurado | Arquivo de configuração e target |
+| Google não abre | Client ID, URL Scheme e Firebase |
+| Erro na geração de cartão | Conexão e resposta CardGenr |
+| CVV fictício desaparece | Mensagens de fallback do Keychain |
+| Dados não persistem | Fallback para banco em memória |
+| Projeto não compila | Xcode, SDK e deployment target |
+| Alteração de senha indisponível | Recurso ainda não integrado |
 
 ---
 
-<a name="verificacao-da-persistencia"></a>
+<a name="verificacao"></a>
 
 ## 🧪 Verificação da Persistência
 
-O projeto disponibiliza um script para executar
-as verificações da camada de banco de dados fora do Xcode.
+O repositório contém arquivos destinados
+à verificação da camada de dados.
 
-### Executar as verificações
+```text
+docs/verificacao/rodar.sh
 
-Na raiz do repositório:
-
-```bash
-./docs/verificacao/rodar.sh
+docs/verificacao/main.swift
 ```
 
-Caso o arquivo não possua permissão de execução:
+### Escopo das Verificações
+
+O script foi concebido para compilar a camada de dados
+em uma pasta temporária e verificar:
+
+- Conversões monetárias.
+- Perfis.
+- Sessões.
+- Repositórios.
+- Preferências.
+- Bloqueio.
+- Transações.
+- Transferências locais.
+- Solicitações de cartões.
+- Persistência após reabertura.
+- Armazenamento de segredos demonstrativos.
+- Ausência de numeração completa nos arquivos analisados.
+
+### ⚠️ Limitação Atual do Script
+
+O script ainda referencia o caminho antigo:
+
+```text
+walletapp/walletapp
+```
+
+A estrutura atual utiliza:
+
+```text
+nubo/nubo
+```
+
+A lista de arquivos compilados e as expectativas
+de `main.swift` também precisam ser revisadas
+para acompanhar a evolução dos modelos
+e das dependências.
+
+> [!IMPORTANT]
+> A presença do script no repositório não significa
+> que as verificações estejam passando na versão atual.
+>
+> O script precisa ser atualizado e validado antes
+> de apresentar resultados como aprovados.
+
+Após a atualização e validação, a execução prevista é:
+
+```bash
+bash docs/verificacao/rodar.sh
+```
+
+Caso necessário, conceda permissão de execução:
 
 ```bash
 chmod +x docs/verificacao/rodar.sh
@@ -1369,124 +1968,137 @@ chmod +x docs/verificacao/rodar.sh
 ./docs/verificacao/rodar.sh
 ```
 
-### Funcionalidades verificadas pelo script
+O script não foi executado nesta revisão documental.
 
-- SwiftData.
-- Repositórios.
-- Persistência local.
-- Regras de dados.
-- Proteção das informações sensíveis.
+### 🔬 Checklist de Verificações Manuais
 
-### 🔬 Fluxo de verificação
+- [ ] Entrar com dois usuários diferentes.
+- [ ] Conferir a separação dos dados.
+- [ ] Cadastrar cartão e reabrir o aplicativo.
+- [ ] Criar cartão virtual pela aba Virtual.
+- [ ] Solicitar cartão físico pela aba Físico.
+- [ ] Alterar preferências e verificar a persistência.
+- [ ] Ajustar o limite do cartão.
+- [ ] Cancelar alteração de limite.
+- [ ] Tentar salvar limite inferior ao utilizado.
+- [ ] Excluir cartão e verificar a seleção.
+- [ ] Trocar cartões por gesto e indicadores.
+- [ ] Testar Reduzir Movimento.
+- [ ] Testar VoiceOver.
+- [ ] Conferir filtros de pagamentos.
+- [ ] Conferir os meses demonstrativos.
+- [ ] Voltar das telas internas e verificar a Tab Bar.
+- [ ] Alterar a foto do usuário.
+- [ ] Autenticar novamente e conferir a foto persistida.
 
-```mermaid
-flowchart LR
-
-    Start(["▶️ Executar script"])
-
-    Start --> Models["Verificação dos modelos"]
-    Models --> Repositories["Verificação dos repositórios"]
-    Repositories --> Persistence["Verificação da persistência"]
-    Persistence --> Rules["Verificação das regras"]
-    Rules --> Check["Verificação dos dados sensíveis"]
-
-    Check --> Result{"Resultado"}
-
-    Result -->|Sucesso| Success["✅ Verificações aprovadas"]
-    Result -->|Falha| Failure["❌ Identificar inconsistências"]
-
-    style Start fill:#6E34B8,color:#FFFFFF
-    style Success fill:#DDF4E5,stroke:#218A52,color:#174D30
-    style Failure fill:#FCE5E8,stroke:#D33C4A,color:#852330
-```
-
-O resultado das verificações deve ser avaliado
-a partir da execução do script no ambiente local.
+A tela `DatabaseDebugView` oferece ferramentas adicionais
+em builds DEBUG, mas não integra o fluxo principal
+de navegação.
 
 ---
 
-<a name="estrutura-do-projeto"></a>
+<a name="estrutura"></a>
 
 ## 📁 Estrutura do Projeto
 
-### Organização geral
-
-A estrutura abaixo apresenta os caminhos informados
-na documentação do Nubo.
+A estrutura abaixo representa a organização identificada
+no levantamento técnico do projeto.
 
 ```text
 nubo/
 │
+├── 📄 README.md
+│
 ├── 📂 docs/
-│   ├── 📄 BANCO_DE_DADOS.md
-│   ├── 📄 GUIA_DA_EQUIPE_BANCO.md
-│   ├── 📄 IMPLEMENTACAO_TECNICA.md
-│   ├── 📄 PLANEJAMENTO_DESENVOLVIMENTO.md
+│   ├── APRESENTACAO.md
+│   ├── BANCO_DE_DADOS.md
+│   ├── GUIA_DA_EQUIPE_BANCO.md
+│   ├── IMPLEMENTACAO_TECNICA.md
+│   ├── PLANEJAMENTO_DESENVOLVIMENTO.md
 │   │
 │   └── 📂 verificacao/
-│       └── 📄 rodar.sh
+│       ├── main.swift
+│       └── rodar.sh
 │
-├── 📂 nubo/
-│   │
-│   ├── 📂 nubo/
-│   │   └── 📄 GoogleService-Info.plist
-│   │
-│   └── 📂 nubo.xcodeproj/
-│       └── 📂 project.xcworkspace/
-│
-└── 📄 README.md
+└── 📂 nubo/
+    │
+    ├── 📂 nubo.xcodeproj/
+    │
+    └── 📂 nubo/
+        │
+        ├── MyApp.swift
+        ├── ContentView.swift
+        ├── Info.plist
+        ├── GoogleService-Info.plist
+        │
+        ├── 📂 Assets/
+        │
+        ├── 📂 Assets.xcassets/
+        │
+        ├── 📂 Models/
+        │   ├── GeneratedTestCard.swift
+        │   ├── LoginCredentials.swift
+        │   ├── WalletCard.swift
+        │   └── WalletCardAppearance.swift
+        │
+        ├── 📂 Theme/
+        │   └── AppColors.swift
+        │
+        ├── 📂 ViewModels/
+        │   ├── LoginViewModel.swift
+        │   ├── WalletViewModel.swift
+        │   ├── CardLimitViewModel.swift
+        │   ├── CardGeneratorViewModel.swift
+        │   └── UserProfileViewModel.swift
+        │
+        ├── 📂 Views/
+        │   ├── OnboardingView.swift
+        │   ├── LoginView.swift
+        │   ├── RegisterView.swift
+        │   ├── HomeView.swift
+        │   ├── CardSettingsView.swift
+        │   ├── CardDetailsView.swift
+        │   ├── CardLimitView.swift
+        │   ├── YourCardView.swift
+        │   ├── PurchasesView.swift
+        │   ├── PaymentsView.swift
+        │   ├── AccountSettingsView.swift
+        │   │
+        │   └── 📂 Components/
+        │
+        └── 📂 Persistence/
+            ├── AppDatabase.swift
+            │
+            ├── 📂 Domain/
+            ├── 📂 Entities/
+            ├── 📂 Repositories/
+            ├── 📂 Security/
+            ├── 📂 Seed/
+            └── 📂 Debug/
 ```
 
-### Organização conceitual dos componentes
+### Responsabilidades dos Diretórios
 
-```text
-Aplicação Nubo
-│
-├── 🎨 Apresentação
-│   ├── OnboardingView
-│   ├── LoginView
-│   ├── RegisterView
-│   ├── HomeView
-│   ├── CardLimitView
-│   ├── CardSettingsView
-│   ├── CardDetailsView
-│   ├── YourCardView
-│   └── PurchasesView
-│
-├── ⚙️ ViewModels
-│   └── Estados e ações das interfaces
-│
-├── 📦 Models
-│   ├── UserProfile
-│   ├── Session
-│   ├── Account
-│   ├── Card
-│   ├── CardPreferences
-│   ├── Transaction
-│   ├── Transfer
-│   ├── Notification
-│   └── CardRequest
-│
-├── 🔄 Repositories
-│   └── Acesso e gerenciamento dos dados
-│
-├── 💾 Persistência
-│   ├── SwiftData
-│   └── SQLite
-│
-├── 🔐 Segurança
-│   ├── Firebase Authentication
-│   └── Keychain
-│
-└── 🌐 Integrações
-    ├── Google Sign-In
-    ├── CardGenr API
-    └── Hunter.io Logos API
-```
+| Diretório | Responsabilidade |
+|---|---|
+| `Models` | Modelos utilizados pela aplicação |
+| `ViewModels` | Estados e ações das interfaces |
+| `Views` | Telas da aplicação |
+| `Views/Components` | Componentes visuais reutilizáveis |
+| `Theme` | Identidade visual e cores |
+| `Assets` | Recursos visuais |
+| `Assets.xcassets` | Catálogo de assets |
+| `Persistence` | Camada de dados |
+| `Persistence/Domain` | Modelos e regras de domínio |
+| `Persistence/Entities` | Entidades persistidas |
+| `Persistence/Repositories` | Repositórios |
+| `Persistence/Security` | Armazenamento de segredos demonstrativos |
+| `Persistence/Seed` | Geração de dados fictícios |
+| `Persistence/Debug` | Ferramentas de diagnóstico |
+| `docs` | Documentação complementar |
 
-A organização conceitual representa as responsabilidades
-das camadas e não necessariamente os nomes físicos
-de todas as pastas do repositório.
+A estrutura não expande todos os arquivos internos
+de recursos, componentes e persistência.
 
 ---
 
@@ -1506,7 +2118,7 @@ e da modelagem conforme a proposta do projeto.
 | Antonio Luiz Magalhães Junior | Banco de dados e persistência |
 | Italo Cristovão Regis da Rocha | UI/UX, interfaces e animações |
 | Luara Gesteria | Interfaces e materiais de apresentação |
-| Lucas Maximo Queiroz de Andrade | Animações, revisão de código e segurança |
+| Lucas Maximo Queiroz de Andrade | Animações, code review e segurança |
 | Tania Cristina dos Santos Rocha | Autenticação, integrações e interfaces |
 
 ### 🗄️ Antonio Luiz Magalhães Junior
@@ -1521,7 +2133,7 @@ e da modelagem conforme a proposta do projeto.
 **Responsabilidades:**
 
 - Design UX do aplicativo.
-- Animações.
+- Desenvolvimento de animações.
 - Desenvolvimento das telas de boas-vindas.
 - Desenvolvimento da tela de login.
 - Desenvolvimento da tela de cadastro.
@@ -1560,59 +2172,134 @@ e da modelagem conforme a proposta do projeto.
 
 ---
 
-<a name="documentacao-adicional"></a>
+<a name="documentacao"></a>
 
 ## 📚 Documentação Adicional
 
-O projeto possui documentos complementares para
-apoio ao desenvolvimento, implementação e manutenção.
+O projeto possui documentos complementares para apoio
+ao desenvolvimento, implementação e manutenção.
 
 | Documento | Descrição |
 |---|---|
 | [🗄️ Banco de Dados](docs/BANCO_DE_DADOS.md) | Modelagem e persistência |
 | [👥 Guia da Equipe de Banco](docs/GUIA_DA_EQUIPE_BANCO.md) | Orientações sobre a camada de dados |
 | [⚙️ Implementação Técnica](docs/IMPLEMENTACAO_TECNICA.md) | Detalhes técnicos da implementação |
-| [📋 Planejamento do Desenvolvimento](docs/PLANEJAMENTO_DESENVOLVIMENTO.md) | Organização e planejamento do projeto |
-| [🧪 Script de Verificação](docs/verificacao/rodar.sh) | Verificações da persistência |
+| [📋 Planejamento do Desenvolvimento](docs/PLANEJAMENTO_DESENVOLVIMENTO.md) | Organização e planejamento |
+| [🎤 Apresentação](docs/APRESENTACAO.md) | Material de apoio |
+| [🧪 Script de Verificação](docs/verificacao/rodar.sh) | Verificador que necessita atualização |
+| [🔬 Cenários de Verificação](docs/verificacao/main.swift) | Cenários da camada de dados |
+
+> [!NOTE]
+> Os documentos auxiliares podem conter referências
+> históricas ao projeto walletapp e devem ser confrontados
+> com o código e a estrutura atuais.
 
 ### 🔗 Referências Técnicas
 
+#### Desenvolvimento iOS
+
 - [Swift](https://www.swift.org/)
 - [SwiftUI](https://developer.apple.com/swiftui/)
-- [SwiftData](https://developer.apple.com/documentation/swiftdata)
 - [Apple Developer](https://developer.apple.com/)
+- [Observation](https://developer.apple.com/documentation/observation)
+- [PhotosUI](https://developer.apple.com/documentation/photosui)
 - [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/)
+
+#### Persistência e Segurança
+
+- [SwiftData](https://developer.apple.com/documentation/swiftdata)
+- [SQLite](https://www.sqlite.org/)
+- [Keychain Services](https://developer.apple.com/documentation/security/keychain-services)
+
+#### Autenticação
+
 - [Firebase Authentication](https://firebase.google.com/docs/auth)
 - [Google Sign-In for iOS](https://developers.google.com/identity/sign-in/ios)
-- [Keychain Services](https://developer.apple.com/documentation/security/keychain-services)
-- [SQLite](https://www.sqlite.org/)
+
+#### Integrações
+
 - [CardGenr](https://cardgenr.com/)
 - [Hunter.io](https://hunter.io/)
+
+#### Documentação
+
 - [Mermaid](https://mermaid.js.org/)
 
 ---
 
+<a name="aprendizados"></a>
+
 ## 🎓 Aprendizados e Competências
 
-O desenvolvimento do Nubo envolve a aplicação de
-conhecimentos relacionados ao desenvolvimento mobile
-e à engenharia de software.
+O desenvolvimento do Nubo envolve a aplicação de conhecimentos
+relacionados ao desenvolvimento mobile, experiência do usuário
+e engenharia de software.
+
+### 📱 Desenvolvimento Mobile
 
 - Desenvolvimento nativo para iOS.
 - Linguagem Swift.
-- Construção de interfaces declarativas com SwiftUI.
-- Arquitetura MVVM.
-- Modelagem de dados.
-- Persistência com SwiftData.
-- Integração com APIs externas.
-- Autenticação com Firebase.
+- Interfaces declarativas com SwiftUI.
+- Navegação entre telas.
 - Gerenciamento de estados.
+- Observation.
+- Swift Concurrency.
+- Operações assíncronas.
+
+### 🏗️ Arquitetura de Software
+
+- Arquitetura MVVM.
+- Protocolos de repositório.
+- Separação de responsabilidades.
+- Injeção de dependências.
+- Componentes reutilizáveis.
+- Modelagem de domínio.
+
+### 💾 Banco de Dados
+
+- SwiftData.
+- SQLite.
+- Persistência local.
+- Modelagem de entidades.
+- Organização lógica por usuário.
+- Representação monetária em centavos.
+
+### 🔐 Autenticação e Integrações
+
+- Firebase Authentication.
+- Google Sign-In.
+- APIs HTTP.
+- Comunicação com serviços externos.
+- Carregamento de imagens.
+- Tratamento de fallback.
+- Processamento e persistência de imagens.
+- Armazenamento de segredos demonstrativos.
+
+### 🎨 Design e Experiência do Usuário
+
 - Design UI/UX.
-- Animações e microinterações.
-- Versionamento com Git e GitHub.
+- Identidade visual.
+- Hierarquia das informações.
+- Componentização de interfaces.
+- Animações.
+- Microinterações.
+- Gestos.
+- Feedback tátil.
+- Recursos de acessibilidade.
+
+### 🤝 Desenvolvimento Colaborativo
+
+- Git e GitHub.
+- Versionamento.
+- Integração de branches.
 - Revisão de código.
 - Documentação técnica.
-- Desenvolvimento colaborativo.
+- Comunicação entre integrantes.
+- Organização das responsabilidades.
+
+O projeto também permite compreender a distinção
+entre protótipos demonstrativos, simulações
+e funcionalidades destinadas à produção.
 
 ---
 
@@ -1620,7 +2307,7 @@ e à engenharia de software.
 
 ## 💜 Nubo — Smart Wallet
 
-**Seus cartões, gastos e limites, tudo em um só lugar.**
+**Seus cartões, gastos e limites. Tudo em um só lugar.**
 
 ![Swift](https://img.shields.io/badge/Made%20with-Swift-F05138?style=flat-square&logo=swift&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/Designed%20with-SwiftUI-6E34B8?style=flat-square&logo=swift&logoColor=white)
@@ -1629,6 +2316,6 @@ e à engenharia de software.
 Desenvolvido colaborativamente com foco em tecnologia,
 design e experiência do usuário.
 
-[Nubo Repository](https://github.com/taniacsrocha/nubo)
+[Repositório Nubo](https://github.com/taniacsrocha/nubo)
 
 </div>
